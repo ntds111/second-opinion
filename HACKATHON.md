@@ -254,47 +254,16 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 
 ---
 
-## Partners and partner tech (from public pages, researched 2026-11-26; not organizer statements for this edition)
 
-Sources: the official track page (above), <https://luma.com/bbh>, and the April 2026 manual of the same organizer, <https://techeurope.notion.site/bigberlinhack>.
-
-- **Partners on the official page:**
-  - Technology: **Google DeepMind** ("Frontier AI Models"), **Gradium** ("Real world voice models"), **Tavily** ("Real-time search, extraction, research, and web crawling through a single, secure API"), **Vonage**, **ClickHouse** and **Aikido**.
-  - Tracks: Almedia, Arbio, Cortea, Distil Labs, F13, Qontext and Reonic.
-  - Hosts: CODE and The Delta Campus.
-- **Luma page:** "Participants will receive free credits from all technology providers during the hackathon."
-- **Likely pool for the "≥ 4 partner technologies" rule (UNVERIFIED, so ask):** Google DeepMind (Gemini API), Tavily, Gradium, ClickHouse and Vonage. It is unclear whether track-partner tech counts (distil labs, the Qontext MCP, the F13 API, the Reonic API).
-- **Precedent from the April 2026 edition:**
-  - The rule was "min. 3", and **Aikido was listed as "not eligible" as a partner technology**, although it still had its own prize. Don't count Aikido toward the 4.
-  - Google DeepMind handed out **temporary Google accounts on site, one per person**. According to [Google's hackathon guide](https://goo.gle/hackathon-account), each one comes with a **Tier-3 AI Studio project** that has "a very high quota so you tinker with the Google DeepMind models as much as you want":
-    - The practical limits are rate limits and a **project spend cap you can raise yourself** at aistudio.google.com/spend. An HTTP 429 means you hit the cap.
-    - The key may be used with **any tool**.
-    - **Antigravity:** don't use the normal Google sign-in, which only gets free-tier quota. Connect through the account's Cloud project instead.
-    - The accounts are **deleted the next day**. API keys pushed to GitHub get revoked, and the account can be closed.
-  - Expect a Gemini **API key with very high quota**, not a subscription.
-- **Community:** {Tech: Europe} Discord <https://discord.gg/brSqTjJVdh> · Gradium Discord <https://discord.gg/T85yt8kD33> · no public Slack link.
-
-### Track intel (public information, for anticipation only; UNVERIFIED for this edition)
-- **F13:** "Visualize anything", i.e. editable, data-accurate vector graphics with an early-access developer API ([tech.eu, 23 Sep 2026](https://tech.eu/2026/09/23/f13-emerges-from-stealth-with-5m-for-vector-graphics-ai/)). A plausible track: turning data into on-brand visuals.
-- **Reonic:** software for solar and heat-pump installers, with a public REST API.
-  - April 2026 track: "AI Renewable Designer" (PV, battery and heat-pump system design).
-  - thinc! Munich (7–8 Nov 2026) used ~1,600 real projects and scored entries on 315 held-out homes ([public repo](https://github.com/botmark5/reonic-ai-designer-public)).
-- **Qontext:** a context repository stored as markdown, with an MCP server at `https://api.qontext.ai/mcp` ([docs](https://docs.qontext.ai/interfaces/MCP.md)).
-- **Almedia:**
-  - "MaxROAS" personalizes rewards by predicted LTV.
-  - Their ML job ads mention contextual bandits.
-  - Freecash credits an offer only after the advertiser validates it.
-- **Arbio:** a company blog describes a planner agent that routes cases to specialist agents. Refunds over €100 need a human.
-- **Cortea:** at the {Tech: Europe} hack on 18 Jul 2026, top teams built fraud tools for auditors (a GDPdU accounting dossier, filtering out decoys). The data is likely similar.
-
----
 
 ## Our team
 
-- **Track interest:** Distil Labs (offline AI), Qontext (brand and design), or Open Innovation.
+- **Nurgul:** Data engineer (AWS, Terraform, CI/CD).
+- **Martin:** .
+- **Track interest:** Distil Labs (offline AI).
 - **Side-challenge goal:** **Aikido "Most Secure Build"**.
-- **Looking for:** 2–3 chill builders (ML/agents, or strong UI/design). Pick a track early and ship.
-- **Track decision:** **Distil Labs: "Going Offline"** (decided Fri 2026-11-27).
+- **Looking for:** 2–3 chill builders (ML/agents).
+- **Track decision:** _TBD_. Record it here after matchmaking (Sat 10:45).
 - **Teammates:** _TBD_. Add names, roles and skills here.
 
 ---
@@ -305,9 +274,7 @@ Sources: the official track page (above), <https://luma.com/bbh>, and the April 
 - [ ] Google DeepMind: is it the same temporary Tier-3 account per person as in April (see Partners)? How big is the finalist "DeepMind credits" prize?
 - [ ] The Slack link (several track briefs mention Slack).
 - [ ] The F13 and Reonic briefs.
-- [ ] Almedia: API docs, sandbox URL, where the 50 ms is measured, and how "players who leave" are penalized.
 - [ ] Cortea: sample-request API docs, and how evidence is scored.
-- [ ] Arbio: the mock-data format.
 - [ ] Is the "competition opt-in" (Sun 14:00) a separate step from the project submission form?
 
 ---
