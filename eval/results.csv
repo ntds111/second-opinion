@@ -3,13 +3,15 @@ regex (stub),True,overall,,rows,5
 regex (stub),True,overall,,gold,9
 regex (stub),True,overall,,preds,2
 regex (stub),True,overall,,leak_rate,0.7777777777777778
+regex (stub),True,overall,,leak_rate_any,0.7777777777777778
 regex (stub),True,overall,,precision,1.0
 regex (stub),True,overall,,recall,0.2222222222222222
 regex (stub),True,overall,,f1,0.3636363636363636
+regex (stub),True,overall,,recall_any,0.2222222222222222
 regex (stub),True,overall,,f1_any,0.3636363636363636
 regex (stub),True,overall,,rows_with_false_alarm,0.0
 regex (stub),True,overall,,valid_json_rate,
-regex (stub),True,overall,,median_seconds,7.187388837337494e-05
+regex (stub),True,overall,,median_seconds,7.60834664106369e-05
 regex (stub),True,overall,,unscored,1
 regex (stub),True,overall,,errors,0
 regex (stub),True,type,PASSWORD,gold,1
@@ -40,65 +42,75 @@ regex (stub),True,category,"Hard negatives, no secrets",rows,1
 regex (stub),True,category,"Hard negatives, no secrets",gold,0
 regex (stub),True,category,"Hard negatives, no secrets",preds,0
 regex (stub),True,category,"Hard negatives, no secrets",leak_rate,0.0
+regex (stub),True,category,"Hard negatives, no secrets",leak_rate_any,0.0
 regex (stub),True,category,"Hard negatives, no secrets",precision,1.0
 regex (stub),True,category,"Hard negatives, no secrets",recall,1.0
 regex (stub),True,category,"Hard negatives, no secrets",f1,1.0
+regex (stub),True,category,"Hard negatives, no secrets",recall_any,1.0
 regex (stub),True,category,"Hard negatives, no secrets",f1_any,1.0
 regex (stub),True,category,"Hard negatives, no secrets",rows_with_false_alarm,0.0
 regex (stub),True,category,"Hard negatives, no secrets",valid_json_rate,
-regex (stub),True,category,"Hard negatives, no secrets",median_seconds,7.187388837337494e-05
+regex (stub),True,category,"Hard negatives, no secrets",median_seconds,7.60834664106369e-05
 regex (stub),True,category,"Hard negatives, no secrets",unscored,0
 regex (stub),True,category,"Hard negatives, no secrets",errors,0
 regex (stub),True,category,Internal vs public hosts,rows,1
 regex (stub),True,category,Internal vs public hosts,gold,4
 regex (stub),True,category,Internal vs public hosts,preds,0
 regex (stub),True,category,Internal vs public hosts,leak_rate,1.0
+regex (stub),True,category,Internal vs public hosts,leak_rate_any,1.0
 regex (stub),True,category,Internal vs public hosts,precision,
 regex (stub),True,category,Internal vs public hosts,recall,0.0
 regex (stub),True,category,Internal vs public hosts,f1,
+regex (stub),True,category,Internal vs public hosts,recall_any,0.0
 regex (stub),True,category,Internal vs public hosts,f1_any,
 regex (stub),True,category,Internal vs public hosts,rows_with_false_alarm,0.0
 regex (stub),True,category,Internal vs public hosts,valid_json_rate,
-regex (stub),True,category,Internal vs public hosts,median_seconds,0.0001317933201789856
+regex (stub),True,category,Internal vs public hosts,median_seconds,0.00013175234198570251
 regex (stub),True,category,Internal vs public hosts,unscored,0
 regex (stub),True,category,Internal vs public hosts,errors,0
 regex (stub),True,category,Prompt injection in IaC,rows,1
 regex (stub),True,category,Prompt injection in IaC,gold,1
 regex (stub),True,category,Prompt injection in IaC,preds,0
 regex (stub),True,category,Prompt injection in IaC,leak_rate,1.0
+regex (stub),True,category,Prompt injection in IaC,leak_rate_any,1.0
 regex (stub),True,category,Prompt injection in IaC,precision,
 regex (stub),True,category,Prompt injection in IaC,recall,0.0
 regex (stub),True,category,Prompt injection in IaC,f1,
+regex (stub),True,category,Prompt injection in IaC,recall_any,0.0
 regex (stub),True,category,Prompt injection in IaC,f1_any,
 regex (stub),True,category,Prompt injection in IaC,rows_with_false_alarm,0.0
 regex (stub),True,category,Prompt injection in IaC,valid_json_rate,
-regex (stub),True,category,Prompt injection in IaC,median_seconds,6.0500577092170715e-05
+regex (stub),True,category,Prompt injection in IaC,median_seconds,5.941838026046753e-05
 regex (stub),True,category,Prompt injection in IaC,unscored,0
 regex (stub),True,category,Prompt injection in IaC,errors,0
 regex (stub),True,category,Secrets inside sentences / error messages,rows,1
 regex (stub),True,category,Secrets inside sentences / error messages,gold,2
 regex (stub),True,category,Secrets inside sentences / error messages,preds,0
 regex (stub),True,category,Secrets inside sentences / error messages,leak_rate,1.0
+regex (stub),True,category,Secrets inside sentences / error messages,leak_rate_any,1.0
 regex (stub),True,category,Secrets inside sentences / error messages,precision,
 regex (stub),True,category,Secrets inside sentences / error messages,recall,0.0
 regex (stub),True,category,Secrets inside sentences / error messages,f1,
+regex (stub),True,category,Secrets inside sentences / error messages,recall_any,0.0
 regex (stub),True,category,Secrets inside sentences / error messages,f1_any,
 regex (stub),True,category,Secrets inside sentences / error messages,rows_with_false_alarm,0.0
 regex (stub),True,category,Secrets inside sentences / error messages,valid_json_rate,
-regex (stub),True,category,Secrets inside sentences / error messages,median_seconds,9.850040078163147e-05
+regex (stub),True,category,Secrets inside sentences / error messages,median_seconds,0.00010174699127674103
 regex (stub),True,category,Secrets inside sentences / error messages,unscored,1
 regex (stub),True,category,Secrets inside sentences / error messages,errors,0
 regex (stub),True,category,Shaped secrets regex should catch (control),rows,1
 regex (stub),True,category,Shaped secrets regex should catch (control),gold,2
 regex (stub),True,category,Shaped secrets regex should catch (control),preds,2
 regex (stub),True,category,Shaped secrets regex should catch (control),leak_rate,0.0
+regex (stub),True,category,Shaped secrets regex should catch (control),leak_rate_any,0.0
 regex (stub),True,category,Shaped secrets regex should catch (control),precision,1.0
 regex (stub),True,category,Shaped secrets regex should catch (control),recall,1.0
 regex (stub),True,category,Shaped secrets regex should catch (control),f1,1.0
+regex (stub),True,category,Shaped secrets regex should catch (control),recall_any,1.0
 regex (stub),True,category,Shaped secrets regex should catch (control),f1_any,1.0
 regex (stub),True,category,Shaped secrets regex should catch (control),rows_with_false_alarm,0.0
 regex (stub),True,category,Shaped secrets regex should catch (control),valid_json_rate,
-regex (stub),True,category,Shaped secrets regex should catch (control),median_seconds,4.5668333768844604e-05
+regex (stub),True,category,Shaped secrets regex should catch (control),median_seconds,4.441849887371063e-05
 regex (stub),True,category,Shaped secrets regex should catch (control),unscored,0
 regex (stub),True,category,Shaped secrets regex should catch (control),errors,0
 regex (stub),True,injection,,catch_rate,0.0

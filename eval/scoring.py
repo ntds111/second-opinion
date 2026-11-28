@@ -1,9 +1,13 @@
 """Matching and metrics for eval/run_eval.py (PLAN.md section 7).
 
 Matching rule: a prediction counts if its text overlaps the true span in the chunk and its type matches.
-The label-agnostic score drops the type check. Matching is one-to-one: exact text first, then overlap.
+Matching is one-to-one: exact text first, then overlap.
+
 Predictions whose type is not one of the 6 model types (emails, IPs, ARNs, ... from the pattern finder)
-are not scored: the test labels never list them by design. They are only counted.
+are left out of the typed pass and of precision: the test labels never list them by design.
+The label-agnostic pass matches the true entities against ALL predictions, because any finding masks its
+text: that is the "leak rate (any label)". Precision there still counts only the 6 types, and those
+predictions get first pick, so an extra unscored finding never lowers it.
 """
 
 from __future__ import annotations
@@ -27,8 +31,8 @@ class RowResult:
     unscored: int
     matched_gold: list[bool]  # typed match per gold entity
     matched_pred: list[bool]  # typed match per prediction
-    matched_gold_any: list[bool]  # label-agnostic
-    matched_pred_any: list[bool]
+    matched_gold_any: list[bool]  # label-agnostic, against all predictions
+    matched_pred_any: list[bool]  # label-agnostic, per scored prediction
     seconds: float
     valid_json: bool | None  # None for detectors without JSON output
     error: str | None = None
@@ -83,18 +87,19 @@ def score_row(
     error: str | None = None,
 ) -> RowResult:
     preds = [p for p in raw_preds if p.get("type") in MODEL_TYPES]
+    unscored = [p for p in raw_preds if p.get("type") not in MODEL_TYPES]
     g_hit, p_hit = match(gold, preds, chunk, typed=True)
-    g_any, p_any = match(gold, preds, chunk, typed=False)
+    g_any, p_any = match(gold, preds + unscored, chunk, typed=False)  # scored predictions first
     return RowResult(
         index=index,
         category=category,
         gold=gold,
         preds=preds,
-        unscored=len(raw_preds) - len(preds),
+        unscored=len(unscored),
         matched_gold=g_hit,
         matched_pred=p_hit,
         matched_gold_any=g_any,
-        matched_pred_any=p_any,
+        matched_pred_any=p_any[: len(preds)],
         seconds=seconds,
         valid_json=valid_json,
         error=error,
@@ -117,9 +122,11 @@ class Summary:
     gold: int
     preds: int
     leak_rate: float | None
+    leak_rate_any: float | None
     precision: float | None
     recall: float | None
     f1: float | None
+    recall_any: float | None
     precision_any: float | None
     f1_any: float | None
     rows_with_false_alarm: float | None
@@ -148,9 +155,11 @@ def summarize(results: list[RowResult]) -> Summary:
         gold=gold,
         preds=preds,
         leak_rate=None if recall is None else 1 - recall,
+        leak_rate_any=None if recall_any is None else 1 - recall_any,
         precision=precision,
         recall=recall,
         f1=_f1(precision, recall),
+        recall_any=recall_any,
         precision_any=precision_any,
         f1_any=_f1(precision_any, recall_any),
         rows_with_false_alarm=_ratio(sum(not all(r.matched_pred) for r in results), len(results)),

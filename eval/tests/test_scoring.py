@@ -1,10 +1,12 @@
 """Matching rule and metrics (PLAN.md section 7), and the regex stub on the fixture rows."""
 
+import csv
 import json
 from pathlib import Path
 
 import detectors
 import regex_stub
+import run_eval
 import scoring
 
 from tofu_redact.detect import MODEL_TYPES
@@ -105,3 +107,50 @@ def test_fixture_rows_are_well_formed():
         chunk, answer = (m["content"] for m in json.loads(line)["messages"])
         for ent in json.loads(answer)["entities"]:
             assert ent["text"] in chunk and ent["type"] in MODEL_TYPES
+
+
+AKID = "AKIAFAKEDEMO7Q2X4K9P"
+AKID_CHUNK = f'aws_key = "{AKID}"\nhost = 10.0.0.5\n'
+
+
+def test_any_label_pass_uses_unscored_findings_but_precision_does_not():
+    gold = [e(AKID, "API_KEY_TOKEN")]
+    preds = [e(AKID, "AWS_ACCESS_KEY"), e("10.0.0.5", "IP_ADDRESS")]  # both outside the 6 types
+    s = scoring.summarize([scoring.score_row(1, "c", AKID_CHUNK, gold, preds, 0.0, None)])
+    assert s.leak_rate == 1.0  # typed pass: unchanged, unscored types can't match
+    assert s.leak_rate_any == 0.0  # any label: the key is masked by the AWS_ACCESS_KEY finding
+    assert (s.preds, s.unscored, s.precision) == (0, 2, None)  # precision still counts only the 6 types
+
+
+def test_scored_prediction_gets_first_pick_in_the_any_label_pass():
+    url = "postgres://app:pw-demo-1@db-1.internal:5432/app"
+    gold = [e(url, "CONNECTION_STRING")]
+    preds = [e(url, "URL"), e(url, "PASSWORD")]  # unscored first in the input, scored one with the wrong type
+    r = scoring.score_row(1, "c", f"conn = {url}", gold, preds, 0.0, None)
+    assert r.matched_gold_any == [True] and r.matched_pred_any == [True]
+    s = scoring.summarize([r])
+    assert (s.precision, s.precision_any, s.leak_rate, s.leak_rate_any) == (0.0, 1.0, 1.0, 0.0)
+
+
+class _Regex:
+    name, offline, info = "regex", True, ""
+
+
+def test_results_md_and_csv_report_the_any_label_leak_rate(tmp_path):
+    r = scoring.score_row(1, "c", AKID_CHUNK, [e(AKID, "API_KEY_TOKEN")], [e(AKID, "AWS_ACCESS_KEY")], 0.0, None)
+    scored = [(_Regex(), [r], None)]
+    run_eval.write_results_md(tmp_path / "results.md", Path("t.jsonl"), 1, scored, [])
+    run_eval.write_results_csv(tmp_path / "results.csv", scored)
+
+    lines = (tmp_path / "results.md").read_text().splitlines()
+    header = next(line for line in lines if line.startswith("| Detector |"))
+    row = next(line for line in lines if line.startswith("| regex |"))
+    names = [c.strip() for c in header.strip("|").split("|")]
+    values = [c.strip() for c in row.strip("|").split("|")]
+    cols = dict(zip(names, values, strict=True))
+    assert list(cols)[2:4] == ["Leak rate", "Leak rate (any label)"]
+    assert (cols["Leak rate"], cols["Leak rate (any label)"]) == ("100.0%", "0.0%")
+
+    with (tmp_path / "results.csv").open() as f:
+        overall = {x["metric"]: x["value"] for x in csv.DictReader(f) if x["scope"] == "overall"}
+    assert (overall["leak_rate"], overall["leak_rate_any"]) == ("1.0", "0.0")

@@ -159,3 +159,36 @@ def test_model_types_match_labels_md():
     labels = (ROOT / "data/labels.md").read_text()
     section = labels.split("## The 6 model types")[1].split("\n## ")[0]
     assert set(re.findall(r"^\| `([A-Z_]+)` \|", section, re.MULTILINE)) == d.MODEL_TYPES
+
+
+@pytest.fixture
+def prompt_file(tmp_path, monkeypatch):
+    """Points detect.py at a temporary job_description.json, with the prompt cache cleared around the test."""
+    path = tmp_path / "job_description.json"
+    monkeypatch.setattr(d, "JOB_DESCRIPTION", path)
+    d.system_prompt.cache_clear()
+    yield path
+    d.system_prompt.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "content",
+    [None, "{not json", '["a list"]', '{"other": "x"}', '{"task_description": "  "}', b"\xff\xfe\x00"],
+    ids=["missing", "not-json", "not-an-object", "no-key", "empty-prompt", "not-utf8"],
+)
+def test_missing_or_invalid_prompt_file_raises_detector_unavailable(prompt_file, content):
+    if isinstance(content, bytes):
+        prompt_file.write_bytes(content)
+    elif content is not None:
+        prompt_file.write_text(content)
+    server = FakeServer(reply('{"entities": []}'))
+    with pytest.raises(d.DetectorUnavailable):
+        run(server)
+    assert server.requests == []  # fails before anything is sent
+
+
+def test_failed_prompt_load_is_not_cached(prompt_file):
+    with pytest.raises(d.DetectorUnavailable):
+        d.system_prompt()
+    prompt_file.write_text('{"task_description": "Output only the JSON object."}')
+    assert d.system_prompt() == "Output only the JSON object."

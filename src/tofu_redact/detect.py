@@ -8,7 +8,8 @@ Safety rules (PLAN.md sections 3 and 12, data/labels.md "Safety check in our cod
 - Temperature 0, thinking off, output capped.
 - Drops any entity whose text is not an exact substring of the chunk or whose type is not one of the 6.
 - Invalid JSON: one retry, then no model findings for that chunk (the pattern finder's results stand).
-- Server down or HTTP error: raises DetectorUnavailable, so the caller can fail closed.
+- Server down, HTTP error, or a missing or invalid job_description.json: raises DetectorUnavailable, so
+  the caller falls back to the pattern finder's results instead of crashing.
 - Logs never contain chunk text or entity values: only counts, error kinds and timings.
 """
 
@@ -43,7 +44,7 @@ _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 
 class DetectorUnavailable(RuntimeError):
-    """llama-server could not be reached or returned an HTTP error."""
+    """The model finder can't run: llama-server is down or failed, or the system prompt can't be loaded."""
 
 
 class _Entity(BaseModel):
@@ -68,10 +69,14 @@ class DetectResult:
 
 @lru_cache(maxsize=1)
 def system_prompt() -> str:
-    """The frozen system prompt the student was trained with."""
-    prompt = json.loads(JOB_DESCRIPTION.read_text(encoding="utf-8")).get("task_description")
+    """The frozen system prompt the student was trained with. Only a successful read is cached."""
+    try:
+        data = json.loads(JOB_DESCRIPTION.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:  # missing, unreadable, not UTF-8 or not JSON
+        raise DetectorUnavailable(f"cannot load {JOB_DESCRIPTION.name}: {type(e).__name__}") from e
+    prompt = data.get("task_description") if isinstance(data, dict) else None
     if not isinstance(prompt, str) or not prompt.strip():
-        raise RuntimeError(f"no task_description in {JOB_DESCRIPTION}")
+        raise DetectorUnavailable(f"no task_description in {JOB_DESCRIPTION.name}")
     return prompt
 
 
@@ -87,6 +92,7 @@ def detect_with_info(
     start = time.perf_counter()
     if not chunk.strip():
         return DetectResult([], True, 0, 0, 0.0)
+    system_prompt()  # fail before any request if the prompt can't be loaded
     max_tokens = MAX_TOKENS
     with _client(port, transport) as client:
         for attempt in (1, 2):
