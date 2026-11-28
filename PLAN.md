@@ -130,7 +130,8 @@ meaning — offline. Together they leak X% less than regex alone, with fewer fal
    copied into `train.jsonl`, the seed examples, the generation prompt, the mutators or the validator. When
    the teacher misses a case, add a rule to the prompt or a seed example, never a test row (skill: "When the
    teacher scores low"). After the freeze, `test.jsonl` changes only to fix a wrong label, logged in the run
-   log. Nurgul owns the test set. Both of us review 15–20 test rows together, as the skill requires.
+   log. We build the test set together (75 rows each, docs/RACE.md) and review it together, as the skill
+   requires.
    Agents follow the same rule: no prompt holds test rows while it writes training data.
 5. **Pin every GitHub Action by full commit SHA**, never by tag (lesson from the March 2026 Trivy/KICS
    action hijack). Workflows use `permissions: {}` by default and grant the minimum per job. The Action
@@ -246,15 +247,19 @@ output JSON as a string):
 
 ## 6. Data
 
-The distil labs work lives in **one distil-cli project directory**, in the layout of the `distil-cli`
-skill (`protocols/run-log.md`), used as written:
+We race (docs/RACE.md): each of us has **our own distil-cli project directory**, in the layout of the
+`distil-cli` skill (`protocols/run-log.md`), used as written. The contract both builds share lives in
+`model/shared/`.
 
 ```
-model/tofu-redact-detector/          distil-cli project directory (one per model)
+model/shared/                        the shared contract, on main, changed only by a PR both approve:
+                                     use-case.md, job_description.json, 3 seed rows, config.v1.yaml
+model/tofu-redact-detector-<name>/   distil-cli project directory, one per person (nurgul, shashwat)
   log.md                             THE run log: every Dataset/job/model id, score, cost, decision and
                                      skipped step, as it happens (replaces data/README.md)
   raw-inputs/                        our files as given to the agent (read only)
-  dataset-uploads/root/              the root Dataset we upload (distil-cli Phase 0):
+  dataset-uploads/root/              the root Dataset we upload (distil-cli Phase 0), copied from
+                                     model/shared/:
     use-case.md                      Phase 1 answers: task, input, output, 3 examples with exact outputs,
                                      costly mistakes, laptop RAM and chip
     job_description.json             task_description (system prompt), synthetic_data_generation_instructions,
@@ -277,11 +282,11 @@ data/
 more just to reach a count: the first generation fills the train split. Gemini may draft them (synthetic
 input only); a person checks every one.
 
-**Test set (Nurgul):** **100–150 rows**, built with distil-cli Phase 3 (make-rows into the test split) from
-the task description and our examples. Optionally, Nurgul first adds a few real-looking rows from `tofu plan
--refresh=false` on fake configs to the root `test.jsonl`. Then both of us review 15–20 rows together and
-fix anything that doesn't look like a real engagement. The set is **frozen with the system prompt after the
-teacher rounds** and copied to `data/test.jsonl`.
+**Test set (shared, 150 rows):** each of us builds **75 rows** with distil-cli Phase 3 (make-rows into the
+test split) under the shared prompt, optionally starting from a few real-looking rows from `tofu plan
+-refresh=false` on fake configs. We merge both halves into `data/test.jsonl` (no duplicates), each review 10
+rows and fix anything that doesn't look like a real engagement. The set is **frozen with the system prompt
+after the teacher rounds**, and both of us put that same `test.jsonl` into every Dataset we train from.
 
 **Example sources (all synthetic):** `tofu plan` of fake AWS resources (RDS, IAM, S3, Lambda env vars,
 Kubernetes manifests via provider), GitHub Actions logs with leaked env vars, error messages containing
@@ -293,7 +298,7 @@ example docs values, resource names that look like secrets but aren't, benign im
 Spread examples across input types: pulled `.tfstate` JSON (the riskiest), `.tfvars`, `.tf`, CI logs,
 tickets, plan/apply output.
 
-**Scanner noise:** our fake secrets in `data/` and `model/tofu-redact-detector/` will trip gitleaks and
+**Scanner noise:** our fake secrets in `data/` and `model/` (shared and per-person project dirs) will trip gitleaks and
 Aikido. Keep them obviously fake (hard rule 2), add a documented ignore for both paths in both scanners, and
 say so in the README, so the Aikido screenshot shows only real issues.
 
@@ -332,7 +337,8 @@ briefing: raw real data is a seed, not training data).
 
 **A. The official score (40% of judging): lift on our submitted test set.** It comes from the platform, not
 from our script. After each training, the platform scores base, student and teacher side by side on the
-Dataset's test set with the judge. We copy those scores from the run log into `eval/lift.md`:
+Dataset's test set with the judge. Each of us copies those scores from our run log into
+`eval/lift-<name>.md`; the one picked at Pick 2 becomes `eval/lift.md`:
 
 | Model | Platform score (judge, entity F1) | Quantized on our laptop (`score_local.py`) | Size on disk | ms per chunk |
 |---|---|---|---|---|
@@ -395,8 +401,9 @@ tofu-redact/
   infra/                          # OpenTofu demo project (tiny: S3 bucket + IAM role + 1 container)
   data/                           # see section 6
   eval/                           # lift.md, run_eval.py, config (model IDs), results.md/.csv, errors.md
-  model/                          # tools/ (merge.py, score_local.py), tofu-redact-detector/ (distil-cli
-                                  # project dir, section 6); downloads, merged model, GGUF gitignored
+  model/                          # tools/ (merge.py, score_local.py), shared/ (the contract),
+                                  # tofu-redact-detector-<name>/ (one distil-cli project dir per person,
+                                  # section 6); downloads, merged model, GGUF gitignored
   tests/                          # pytest: chunker, regex, redact merge, placeholder consistency
   .github/workflows/
     ci.yml                        # tests + Aikido scan, actions pinned by SHA
@@ -429,56 +436,54 @@ CREATE TABLE IF NOT EXISTS reveal_events (
 
 Never store original secret values in ClickHouse; only labels, counts and metadata.
 
-## 10. Tasks and owners
+## 10. Tasks (we race: both of us do every task)
 
-Target times, done-artifacts and fallbacks per milestone: **HACKATHON.md → "Our project" → Milestones
-(M0–M6)**. A milestone is done only when its artifact is on `main`. Tasks per person:
+We don't split the work. Each of us builds every milestone with our own agents, on our own `<name>/`
+branches, and we pick the better build at **Pick 1 (M2, the pipeline)** and **Pick 2 (M3b, the model)**.
+Times, agent setup and copy-paste prompts: **docs/RACE.md**. Milestone table: HACKATHON.md "Our project".
 
-**Both, first (M0):** setup from the skill's "Setup in 10 minutes": `distil update`, `distil auth`,
-`distil skill install`, `distil billing balance`, `brew install llama.cpp`, and post the account email in
-`#general` on the distil labs Slack for the $150. Then `data/labels.md` and the Phase 1 answers in
-`use-case.md`. Ask the organizers anything open before 18:00 on Saturday (one-on-ones end then).
+**Together (shared contract, on `main`):**
 
-**Nurgul: evaluation + pipeline**
+- [ ] M0: setup on both laptops from the skill's "Setup in 10 minutes" (`distil update`, `distil auth`,
+      `distil skill install`, `distil billing balance`, `brew install llama.cpp`, the account email in
+      `#general` on the distil labs Slack for the $150). `data/labels.md`, `model/shared/` (use-case.md,
+      job_description.json, 3 seed rows, config.v1.yaml). Ask the organizers anything open before 18:00 Sat.
+- [ ] M1: merge both 75-row halves into `data/test.jsonl` (+ `test.meta.jsonl`), review 10 rows each, teacher
+      rounds (each runs one; the two runs give the noise), agree the prompt fix, **freeze** prompt and test set
+- [ ] Pick 1 (M2) and Pick 2 (M3b) by the rules in docs/RACE.md
 
-- [ ] M1: test set: optional hand-written rows, then Phase 3 make-rows to 100–150 rows; review 15–20 rows
-      together; frozen with the prompt after the teacher rounds, copied to `data/test.jsonl` (+ `test.meta.jsonl`)
-- [ ] M2: repo scaffold, `chunker.py`, `regex_rules.py` (incl. state sensitive attributes, hidden Unicode),
-      `redact.py` (consistent placeholders, host pseudonyms, output still parses), `cli.py` with
-      `scan <dir>` and stdin, tests; `eval/run_eval.py` with regex-only, Betterleaks-only and base-model rows
-- [ ] M3: `eval/lift.md` from the platform scores; laptop dry run of `score_local.py` on the quantized
-      iteration-1 model; trained, hybrid and Gemini rows in `eval/results.md`; `eval/errors.md`
-- [ ] M4: `stats.py` (chDB) + `tofu-redact stats`; final `eval/lift.md` with the quantized score and hardware line
-- [ ] M5: README (pitch, architecture, setup, results, partner tech, API docs), video narration
-- [ ] M6: repo check for secrets, `.env.example` complete; test set attached to the submission
+**Each of us (agent A: model, in our own Claude Code tab; agents B and C: Orca workers):**
 
-**Shashwat: training + platform**
+- [ ] M1 (A): own project dir `model/tofu-redact-detector-<name>/` with `log.md`; root Dataset from
+      `model/shared/`; 75 test rows; after the freeze, our own generation instructions, mutators and
+      validator; smoke 128; generate 1,500; **train `Qwen3.5-4B` and `Qwen3.5-2B` at once**. Price every
+      job with `--dry-run` and log it
+- [ ] M2 (B): repo scaffold, `chunker.py`, `regex_rules.py` (incl. state sensitive attributes, hidden
+      Unicode), `redact.py` (consistent placeholders, host pseudonyms, output still parses), `cli.py` with
+      `scan <dir>` and stdin, tests
+- [ ] M2 (C): `detect.py` against the **base** model on local `llama-server`; `eval/run_eval.py` with
+      regex-only, Betterleaks-only and base-model rows; `data/fixtures/engagement/` (section 11 leaks, all fake)
+- [ ] M3 (A): platform scores into `eval/lift-<name>.md`; laptop dry run (merge → GGUF → Q4_K_M →
+      `llama-server`) and `score_local.py` on the quantized model; one change for iteration 2, top-up of
+      300–700 rows started before sleeping
+- [ ] M3 (C): trained, hybrid and Gemini rows in `eval/results.md`; `eval/errors.md`
+- [ ] Post each milestone with `just notify`
 
-- [ ] M1: distil-cli project dir `model/tofu-redact-detector/` with `log.md`; root Dataset
-      (`job_description.json`, `config.yaml`, 3 seed rows) uploaded; teacher rounds (≤ 3, both noise runs
-      at once) and prompt freeze; smoke 128 rows, then generate 1,500; **train `Qwen3.5-4B` and `Qwen3.5-2B`
-      at once**. Price every job with `--dry-run` and log it
-- [ ] M2: `detect.py` against the **base** model on local `llama-server`
-- [ ] M2–M4: `data/fixtures/engagement/`: `infra/` doubles as the fake client repo; apply it to LocalStack
-      (or hand-write the state) and `tofu state pull` for a real-looking `client.tfstate`; add the
-      section 11 leaks. Record the bad-path agent clip
-- [ ] M3: iteration-1 model merged, converted, quantized (Q4_K_M) and served locally (dry run on Saturday
-      evening); top-up of 300–700 rows aimed at the biggest failure mode, started before sleeping
-- [ ] M4: best student quantized and swapped in; `infra/` + `action.yml` + `demo-plan.yml` green on a demo
-      PR; `vault.py` + `tofu-redact reveal` with Vonage Verify; Google Cloud Secret Manager via WIF; Aikido
-      scan + screenshot
-- [ ] M5: screen recording
-- [ ] M6: submission form (video, repo, test set, hardware, Aikido screenshot, competition opt-in)
+**Built once, on `main`, after Pick 1 (the only split; one GitHub issue each):**
 
-**Together:** read the teacher's wrong answers in each teacher round and agree the prompt fix; review 15–20
-test rows; error review after each training, using the platform's failure logs and `eval/errors.md`, to
-pick the **one** change for the next iteration. Stop iterating when the student is within noise of the
-teacher, two iterations in a row don't improve it, the budget is spent, or the next training would not
-finish by Sunday 10:00.
+- [ ] Nurgul's fleet: `stats.py` (chDB) + `tofu-redact stats`; `infra/` + `action.yml` + `demo-plan.yml`
+      green on a demo PR (the fake client repo doubles as `data/fixtures/engagement/`)
+- [ ] Shashwat's fleet: `vault.py` + `tofu-redact reveal` with Vonage Verify; Google Cloud Secret Manager
+      via WIF; Aikido scan + screenshot
+- [ ] Both: README (pitch, architecture, setup, results, partner tech, API docs, hardware, what worked in
+      each build), the video, the submission form; repo check for secrets, `.env.example` complete
 
-**Fallback rule:** keep building against the base model until the trained one is ready. The app does not
-change when the model file is swapped. If late, cut in this order: Google Cloud, Vonage, ClickHouse.
-Never cut the lift table or the results table.
+Stop iterating when the student is within noise of the teacher, two iterations in a row don't improve it,
+the budget is spent, or the next training would not finish by Sunday 10:00.
+
+**Fallback rule:** keep building against the base model until a trained one is ready. The app does not
+change when the model file is swapped. If one build is blocked at a pick, the other wins by default. If late,
+cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the lift table or the results table.
 
 ## 11. Demo: "Consultant, day 1 of a migration"
 
