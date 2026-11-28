@@ -7,6 +7,7 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
 - **Hard deadline: Sun 29 Nov 2026, 14:00 CET.** Nothing counts after it.
 - The full brief (tracks, judging, rules, schedule, partner intel, open questions) is in **[HACKATHON.md](HACKATHON.md)**. Read the section for our track before you plan any work.
 - **Our track: Distil Labs "Going Offline".** Project: **tofu-redact**. Technical spec in **[PLAN.md](PLAN.md)**; team, owners and milestones in HACKATHON.md, section "Our project".
+- **We race, we don't split:** Nurgul and Shashwat each build every milestone with their own agents on `<name>/` branches, then pick the better build. Read **[docs/RACE.md](docs/RACE.md)** for the rules: what is shared, your branch prefix, and what you must never touch.
 - **Non-negotiables:**
   - At least 4 partner technologies, each one doing real work.
   - A public GitHub repo with a README covering setup and documenting every API, framework and tool used.
