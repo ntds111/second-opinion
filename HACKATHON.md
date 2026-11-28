@@ -282,7 +282,18 @@ Three people. Nobody has trained or evaluated an LLM before, and everyone wants 
 3. Every finding is replaced with a placeholder like `[PASSWORD_1]`. Only the clean version is posted.
 4. Stats go to a local ClickHouse. Revealing an original value needs a Vonage phone code.
 
-**How we win.** A results table on 50 unseen examples comparing regex alone, the untrained model, our trained model, and regex plus model. The goal: regex plus model leaks clearly less, with few false alarms.
+**How we win.** A results table on 50 unseen examples comparing regex alone, the untrained model, our trained model, regex plus model, and a big cloud model (Gemini). The goal: regex plus model leaks clearly less, with few false alarms, and our small offline model holds up against Gemini.
+
+**Partner technologies (need 4, each doing real work)**
+| Partner | Job in tofu-redact | Owner |
+|---|---|---|
+| distil labs | Trains the small offline model | Shashwat |
+| Google Gemini | Cloud model column in the results table, and drafts synthetic seed examples that a person checks. Sees synthetic data only and is never in the redaction path. | Nurgul (eval), Shashwat (seeds) |
+| ClickHouse | Redaction stats and audit trail: what was found, which category, and when an original was revealed | Nurgul |
+| Vonage | Phone-code check before revealing an original value | Martynas |
+| Aikido | Security scan for "Most Secure Build". **Counts only if organizers confirm.** | Shashwat |
+
+Considered and dropped: Cortea (financial fraud audit, no general API, would just be a logo), F13 (no brief yet), Tavily and Gradium (web search and voice don't fit an offline CI tool).
 
 **Who does what** (proposed; change it if it doesn't fit)
 
@@ -305,10 +316,26 @@ Each person owns one ML stage (to learn it in depth) and one engineering lane (w
 - **Error analysis, Sat evening, all three:** go through the model's misses together and decide what goes into training run 2. This is where most of the learning happens.
 
 **Timeline**
+
+*Saturday*
 - Start training as early as possible. Build against the untrained model until the trained one is ready, then swap it in.
-- **Sat night:** results table done.
-- **Sun morning:** polish, Aikido security scan, video.
-- **Sun 14:00:** submitted.
+- **14:00:** if training run 1 isn't back, keep building against the base model.
+- **Evening:** error analysis together. Start training run 2 if needed.
+- **By end of day:** results table done (Nurgul). The video depends on it.
+
+*Sunday (submission: public repo + 2-min video)*
+| Time | What | Owner |
+|---|---|---|
+| 09:00 | Final results table in README, with trained vs base vs Gemini | Nurgul |
+| 09:00 | Each person writes their README part: setup, API docs, and their partner-tech lines | Everyone |
+| 10:00 | Aikido scan, fix findings, take a screenshot showing the number and categories of issues | Shashwat |
+| **11:00** | **Feature freeze.** Only bug fixes after this. Demo rehearsed with Wi-Fi off. | Everyone |
+| 11:00 | Record the 2-minute video (script: PLAN.md section 11) | Martynas, with Nurgul running the demo |
+| **12:30** | **Video done.** README final check: pitch, architecture, setup, results, partner tech, API docs | Martynas |
+| 13:00 | Check the repo: public, no secrets, `.env.example` complete, every file committed | Nurgul |
+| **13:30** | **Submit:** form, video link, repo link, Aikido screenshot, competition opt-in | Shashwat |
+| 14:00 | Hard deadline. Nothing counts after it. | — |
+| 15:30 | Live demos (5-minute pitch if we're a finalist) | Everyone |
 
 **Rules.** Fake data only, no real secrets, nothing committed with keys.
 
@@ -322,6 +349,9 @@ Each person owns one ML stage (to learn it in depth) and one engineering lane (w
 - [ ] The F13 and Reonic briefs.
 - [ ] Cortea: sample-request API docs, and how evidence is scored.
 - [ ] Is the "competition opt-in" (Sun 14:00) a separate step from the project submission form?
+- [ ] Is Google Gemini on the Resources list? Our 4 partners without Aikido are distil labs, Gemini, ClickHouse and Vonage.
+- [ ] Read the full Resources list for any partner that fits tofu-redact better.
+- [ ] Ask in `#f13` what F13 provides.
 
 ---
 
