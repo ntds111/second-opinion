@@ -258,11 +258,10 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 
 ## Our team
 
-Three people. Nobody has trained or evaluated an LLM before, and everyone wants to learn it.
+Two people. Neither has trained or evaluated an LLM before, and both want to learn it.
 
 - **Nurgul:** data engineer. AWS, OpenTofu and Terraform, GitHub Actions, Python and SQL, data quality and testing.
 - **Shashwat:** platform and DevOps engineer. Terraform, Kubernetes, Helm, Prometheus and Grafana, CI/CD, AWS and GCP.
-- **Martynas:** senior frontend and product engineer. Vue, React, TypeScript, design systems, accessibility, streaming LLM UIs.
 - **Track decision:** **Distil Labs: "Going Offline"**.
 - **Side-challenge goals:** **Aikido "Most Secure Build"**, Vonage 2FA, ClickHouse.
 
@@ -290,52 +289,48 @@ Three people. Nobody has trained or evaluated an LLM before, and everyone wants 
 | distil labs | Trains the small offline model | Shashwat |
 | Google Gemini | Cloud model column in the results table, and drafts synthetic seed examples that a person checks. Sees synthetic data only and is never in the redaction path. | Nurgul (eval), Shashwat (seeds) |
 | ClickHouse | Redaction stats and audit trail: what was found, which category, and when an original was revealed | Nurgul |
-| Vonage | Phone-code check before revealing an original value | Martynas |
+| Vonage | Phone-code check before revealing an original value (`tofu-redact reveal`, in the CLI) | Shashwat |
+| Google Cloud | Secret Manager holds our API keys (Vonage, Gemini). The GitHub Action reads them through Workload Identity Federation, so there are no long-lived keys in GitHub. Original secret values stay local and never go to the cloud. | Shashwat |
 | Aikido | Security scan for "Most Secure Build". **Counts only if organizers confirm.** | Shashwat |
 
 Considered and dropped: Cortea (financial fraud audit, no general API, would just be a logo), F13 (no brief yet), Tavily and Gradium (web search and voice don't fit an offline CI tool).
 
-**Who does what** (proposed; change it if it doesn't fit)
+**Scope for two people.** No web UI. The UI is the terminal and the GitHub PR comment, which suits a CI tool anyway. The error view becomes a Markdown report written by the eval script. Qontext is out.
 
-Each person owns one ML stage (to learn it in depth) and one engineering lane (where they're already strong).
+**Who does what.** Each person owns one ML stage to learn in depth, plus the engineering work that matches their background. Most of training is waiting for distil labs, so Shashwat builds in that time.
 
-| Person | ML stage (learn deeply) | Engineering lane |
+| Person | ML stage | Engineering |
 |---|---|---|
-| **Shashwat** | **Training:** `job_description.md`, 30–50 seed examples, distil labs runs, download the GGUF, Ollama Modelfile | `detect.py` (Ollama client), GitHub Action, small OpenTofu demo in `infra/`, Aikido scan |
-| **Nurgul** | **Evaluation:** 50 held-out test examples in `data/test/`, `eval/run_eval.py`, the results table | CLI, chunker, regex and Betterleaks, redaction, ClickHouse stats, tests |
-| **Martynas** | **Training buddy and error analysis:** pairs with Shashwat on run 1, builds a side-by-side view of where each method leaks or over-masks | Web UI, Vonage reveal, README, 2-minute video |
+| **Shashwat** | **Training:** `job_description.md`, 30–50 seed examples (Gemini drafts, Shashwat checks), distil labs runs, GGUF and Ollama Modelfile | `detect.py` (Ollama client), OpenTofu demo in `infra/`, GitHub Action, Vonage reveal, Google Cloud Secret Manager, Aikido scan |
+| **Nurgul** | **Evaluation:** 50 held-out test examples in `data/test/`, `eval/run_eval.py`, Gemini baseline, results table, error report | CLI, chunker, regex and Betterleaks, redaction, ClickHouse stats, tests, README |
 
 **Keeping the test honest**
-- Nurgul writes the test set alone. Shashwat and Martynas don't open `data/test/`, and nobody puts it in training.
+- Nurgul writes the test set alone. Shashwat doesn't open `data/test/`, and it never goes into training.
 - Nurgul doesn't read the seed examples until the results table is done.
 - Agents follow the same rule: don't paste test examples into a prompt that also writes seeds.
 
-**How we all learn every stage**
-- **Kickoff, 30 min, all three:** read the distil labs quickstart together and agree on the labels (`PASSWORD`, `HOSTNAME`, ...) and the output format. Everyone needs this.
-- **Show-and-tell, 15 min each:** Shashwat walks through the training run, Nurgul through the eval metrics (leak rate, false alarms), Martynas through the error view.
-- **Error analysis, Sat evening, all three:** go through the model's misses together and decide what goes into training run 2. This is where most of the learning happens.
+**Learning together**
+- **Kickoff, 30 min:** read the distil labs quickstart together and agree on the labels (`PASSWORD`, `HOSTNAME`, ...) and the JSON output format.
+- **Error analysis, Sat evening:** go through the model's misses together and decide what goes into training run 2.
 
-**Timeline**
+**Milestones.** We work in parallel and meet at each milestone. A milestone is done only when its artifact is on `main`. If one slips, take its fallback and move on.
 
-*Saturday*
-- Start training as early as possible. Build against the untrained model until the trained one is ready, then swap it in.
-- **14:00:** if training run 1 isn't back, keep building against the base model.
-- **Evening:** error analysis together. Start training run 2 if needed.
-- **By end of day:** results table done (Nurgul). The video depends on it.
+| # | Target time | Done when this artifact exists | Owner | Fallback if late |
+|---|---|---|---|---|
+| **M0** | Sat, right away | `data/labels.md` (labels and output format) agreed by both | Both | — |
+| **M1** | Sat 13:00 | Training run 1 started (run ID in `data/README.md`), **and** `data/test/test.jsonl` committed and locked | Shashwat, Nurgul | Start training with 20 seeds, add more in run 2 |
+| **M2** | Sat 17:00 | `tofu plan \| tofu-redact` works end to end with Wi-Fi off, using the **base** model. First rows in `eval/results.md`: regex only, Betterleaks only, base model | Nurgul (CLI, eval), Shashwat (`detect.py`, Ollama) | Regex only end to end; the model step comes later |
+| **M3** | Sat 23:00 | Trained model swapped in. `eval/results.md` has all columns (regex, Betterleaks, base, trained, regex + trained, Gemini) plus `eval/errors.md` | Nurgul (eval), Shashwat (model) | Results with run 1 only; skip run 2 |
+| **M4** | **Sun 11:00, feature freeze** | GitHub Action runs green on a demo PR and posts the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved. | Shashwat (Action, Vonage, Aikido), Nurgul (ClickHouse) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the results table. |
+| **M5** | Sun 12:30 | 2-minute video uploaded (script: PLAN.md section 11). README complete: pitch, architecture, setup, results, partner tech, API docs | Nurgul (README, narration), Shashwat (screen recording) | One continuous take, no editing |
+| **M6** | **Sun 13:30** | Submitted: form, video link, repo link, Aikido screenshot, competition opt-in. Repo checked for secrets and `.env.example` complete. | Shashwat (form), Nurgul (repo check) | — |
+| — | Sun 14:00 | Hard deadline. Nothing counts after it. | — | — |
+| — | Sun 15:30 | Live demos (5-minute pitch if we're a finalist) | Both | — |
 
-*Sunday (submission: public repo + 2-min video)*
-| Time | What | Owner |
-|---|---|---|
-| 09:00 | Final results table in README, with trained vs base vs Gemini | Nurgul |
-| 09:00 | Each person writes their README part: setup, API docs, and their partner-tech lines | Everyone |
-| 10:00 | Aikido scan, fix findings, take a screenshot showing the number and categories of issues | Shashwat |
-| **11:00** | **Feature freeze.** Only bug fixes after this. Demo rehearsed with Wi-Fi off. | Everyone |
-| 11:00 | Record the 2-minute video (script: PLAN.md section 11) | Martynas, with Nurgul running the demo |
-| **12:30** | **Video done.** README final check: pitch, architecture, setup, results, partner tech, API docs | Martynas |
-| 13:00 | Check the repo: public, no secrets, `.env.example` complete, every file committed | Nurgul |
-| **13:30** | **Submit:** form, video link, repo link, Aikido screenshot, competition opt-in | Shashwat |
-| 14:00 | Hard deadline. Nothing counts after it. | — |
-| 15:30 | Live demos (5-minute pitch if we're a finalist) | Everyone |
+**What can run in parallel**
+- Before M1: Shashwat writes seeds and starts training while Nurgul writes the test set. Neither waits for the other.
+- While training runs (M1 to M3): Nurgul builds the CLI, regex, redaction and eval script. Shashwat builds `detect.py` against the base model, then the OpenTofu demo and GitHub Action.
+- Overnight (M3 to M4): Shashwat does Vonage, Google Cloud and Aikido. Nurgul does ClickHouse and the README.
 
 **Rules.** Fake data only, no real secrets, nothing committed with keys.
 
@@ -351,6 +346,8 @@ Each person owns one ML stage (to learn it in depth) and one engineering lane (w
 - [ ] Is the "competition opt-in" (Sun 14:00) a separate step from the project submission form?
 - [ ] Is Google Gemini on the Resources list? Our 4 partners without Aikido are distil labs, Gemini, ClickHouse and Vonage.
 - [ ] Read the full Resources list for any partner that fits tofu-redact better.
+- [ ] Google Cloud is now listed as a tool alongside Gemini (told to us on site, Sat 28 Nov). Do Gemini and Google Cloud count as **two** partners or one? How do we get credits?
+- [ ] Ask in `#qontext` whether teams outside the Qontext track can use its API or MCP.
 - [ ] Ask in `#f13` what F13 provides.
 
 ---
