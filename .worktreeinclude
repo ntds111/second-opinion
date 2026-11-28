@@ -1,2 +1,0 @@
-# Gitignored files Orca copies into each new worktree (keys for agents).
-.env

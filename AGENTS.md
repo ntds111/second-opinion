@@ -6,8 +6,8 @@ These instructions apply to every coding agent in this repo. opencode, Codex and
 We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 29 Nov 2026.
 - **Hard deadline: Sun 29 Nov 2026, 14:00 CET.** Nothing counts after it.
 - The full brief (tracks, judging, rules, schedule, partner intel, open questions) is in **[HACKATHON.md](HACKATHON.md)**. Read the section for our track before you plan any work.
-- **Our track: Distil Labs "Going Offline".** Project: **tofu-redact**. Technical spec in **[PLAN.md](PLAN.md)**; team, owners and milestones in HACKATHON.md, section "Our project".
-- **We race, we don't split:** Nurgul and Shashwat each build every milestone with their own agents on `<name>/` branches, then pick the better build. Read **[docs/RACE.md](docs/RACE.md)** for the rules: what is shared, your branch prefix, and what you must never touch.
+- **Our track: Distil Labs "Going Offline".** Project: **tofu-redact**. **[PLAN.md](PLAN.md) is the one plan**: team, how we work, spec, timeline and milestones.
+- **We race, we don't split:** Nurgul and Shashwat each build every milestone with their own agents on `<name>/` branches, then pick the better build. PLAN.md section 0 says what is shared, your branch prefix and what you must never touch. Agent setup and prompts: **[docs/PROMPTS.md](docs/PROMPTS.md)**.
 - **Non-negotiables:**
   - At least 4 partner technologies, each one doing real work.
   - A public GitHub repo with a README covering setup and documenting every API, framework and tool used.
@@ -41,7 +41,7 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
 7. **Document partner tech as you use it.** Each one gets a line in the README section "Partner technologies": what it is, where it is in the code, and why we use it.
 8. **Record clarifications.** When organizers or mentors clarify something, update the "Open questions" or "Notes" section of HACKATHON.md.
 9. **Stop for human decisions.** Agents here often run in Yolo mode with no permission prompts, so stopping is your job.
-    - Ask a human first: in Orca with `orca orchestration ask`, otherwise in chat.
+    - Ask a human first, in chat.
     - Ask before anything irreversible or outward-facing:
       - pushing or merging to `main`
       - deploying
@@ -52,13 +52,23 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
       - spending beyond the task
     - Also ask before product or scope decisions that the task doesn't settle.
 
-## Working in parallel (many agents, several humans)
-- **One task = one GitHub issue = one git worktree and branch = one small PR.** Parallel agents never edit the main checkout.
-- **The issue assignee is the lock.** Assign yourself, or ask a human to, before starting work.
-- **Shared contracts have one owner.** Change the schema, API types, routes, design tokens and lockfiles only in the task that owns them; otherwise ask.
-- Rebase on `main` before opening a PR. Humans merge, one PR at a time.
-- Give each worktree its own dev-server `PORT` (and database, if any) so parallel instances don't collide.
-- The team workflow and copy-paste prompts for coordinators are in **[docs/PLAYBOOK.md](docs/PLAYBOOK.md)**. The Orca mechanics are in the `fleet` skill.
+## Working in parallel (two humans, several agents each)
+- **One agent = one git worktree = one `<name>/` branch.** Agents never edit the human's main checkout. Setup: docs/PROMPTS.md.
+- **Stay in your lane.** Touch only the paths your role owns (PLAN.md section 0), and never the other person's branches or `model/tofu-redact-detector-<other>/`.
+- **The shared contract** (`data/labels.md`, `model/shared/`, `data/test.jsonl`, the `detect()` interface) changes only through a PR both humans approve.
+- Agent PRs go into `<name>/main`; only a pick winner goes into `main`. Rebase before opening a PR. Humans merge, one PR at a time.
+- After Pick 1, partner integrations are GitHub issues on `main`; **the issue assignee is the lock**.
+- Post a one-line status when you finish or get blocked: `just notify "..."`.
 
 ## Repo map and commands
-_TBD once the project is scaffolded: dev, test, lint, build, deploy, security scan._
+| Path | What |
+|---|---|
+| `PLAN.md` | the one plan: team, how we work, spec, timeline |
+| `HACKATHON.md` | event facts: rules, judging, distil labs briefing, open questions |
+| `docs/PROMPTS.md` | agent setup (worktrees) and copy-paste prompts |
+| `docs/templates/PROJECT_README.md` | template for the final README (M5) |
+| `model/` | distil labs: `tools/` (merge, score_local), `shared/` (contract), one project dir per person |
+| `src/`, `tests/`, `eval/`, `data/`, `infra/` | the app, created by the agents (PLAN.md section 8) |
+| `scripts/`, `mcp/`, `justfile` | tooling |
+
+Commands: `just setup` (once per clone), `just doctor` (tools and keys, never prints values), `just scan` (gitleaks + trivy), `just notify "msg"` (team Discord), `just opencode`. App commands (`uv run pytest`, `uv run tofu-redact …`) once agent B has scaffolded the project.

@@ -1,9 +1,9 @@
 # PLAN.md — tofu-redact
 
-> Instructions for Claude Code and teammates. Read this file first. Everything here is decided;
-> do not redesign the project. If something is unclear, ask a human instead of guessing.
-> This file is the technical spec. Team, owners and milestone times are in HACKATHON.md ("Our project").
-> If the two disagree on schedule or owners, HACKATHON.md wins. Last synced with it: Sat 28 Nov 2026.
+> **The one plan for our project**, for both of us and every agent: how we work (section 0), the spec
+> (sections 1–9, 11–12) and the timeline (section 10). Event facts and rules are in HACKATHON.md; agent
+> rules in AGENTS.md; copy-paste agent prompts in docs/PROMPTS.md. Everything here is decided: do not
+> redesign the project. If something is unclear, ask a human instead of guessing.
 >
 > **distil labs comes first.** For the model, data, training, evaluation and local inference, this order wins:
 > 1. the distil labs organizer briefing (HACKATHON.md, track 5, "Organizer briefing"),
@@ -12,6 +12,68 @@
 > 3. this file.
 >
 > Where this file disagrees with them, fix this file.
+
+## 0. Team and how we work: we race
+
+Two people, both new to training and evaluating LLMs and both here to learn it:
+- **Nurgul:** data engineer. AWS, OpenTofu and Terraform, GitHub Actions, Python and SQL, data quality and testing.
+- **Shashwat:** platform and DevOps engineer. Terraform, Kubernetes, Helm, Prometheus and Grafana, CI/CD, AWS and GCP.
+
+**We don't split the work.** Each of us builds every milestone with our own agents: the model, the pipeline
+and the eval. We compare at two pick points and keep the better result:
+
+- **Pick 1, M2 (Sat 21:00): the pipeline.** The winning `scan` pipeline goes to `main`, and both of us
+  continue on it.
+- **Pick 2, M3b (Sun 10:00): the model.** The best student from all our trainings ships.
+
+**Goal for Saturday night (M3, 23:00): each of us has a result.**
+1. A trained model with its platform lift: base vs student vs teacher.
+2. Its quantized score on our own laptop.
+3. A results table from `eval/run_eval.py`.
+4. All of it posted to Discord.
+
+**Shared vs ours.** For "which one worked" to mean anything, both builds are measured the same way. The
+shared contract changes only through a PR that both of us approve.
+
+| Shared (on `main`) | Path |
+|---|---|
+| Types and output format | `data/labels.md` |
+| The model contract: `use-case.md`, `job_description.json` (system prompt + judge rubric), the 3 seed rows, `config.v1.yaml` for the root and the test-set generation | `model/shared/` |
+| The frozen test set (150 rows) and its categories | `data/test.jsonl`, `data/test.meta.jsonl` |
+| The detector interface: `detect(chunk: str) -> list[dict]`, each `{"text": str, "type": str}` | `src/tofu_redact/detect.py` |
+
+| Ours (each person separately) | Path or name |
+|---|---|
+| distil labs account and credits ($200 each) | own login |
+| distil-cli project directory and run log | `model/tofu-redact-detector-<name>/` (`log.md`) |
+| What we try in training: generation prompt, mutators, validator, top-ups | inside our project directory |
+| All code, until a pick | branches `<name>/*`, integration branch `<name>/main` |
+| Lift table | `eval/lift-<name>.md` |
+
+`<name>` is `nurgul` or `shashwat`. Agents never touch the other person's branches or project directory.
+
+**Our agents (each of us runs the same three).** They're plain Claude Code (or opencode) sessions, each in
+its own git worktree. Setup and copy-paste prompts: docs/PROMPTS.md.
+
+| Agent | Branch | Owns |
+|---|---|---|
+| **A: model.** We talk to it directly: the distil skill needs our answers and confirmations | `<name>/model` | `model/tofu-redact-detector-<name>/`, `eval/lift-<name>.md` |
+| **B: pipeline** | `<name>/pipeline` | `pyproject.toml`, `uv.lock`, `src/tofu_redact/` except `detect.py`, `tests/` |
+| **C: detect + eval** | `<name>/eval` | `src/tofu_redact/detect.py`, `eval/` except `lift-*.md`, `data/fixtures/` |
+| **Us** | `<name>/main` | We review B and C (the `code-reviewer` subagent helps) and merge them into `<name>/main` |
+
+**Partner integrations are built once, on `main`, after Pick 1.** A second copy adds nothing to the model
+or the score. It's the one place we split; each is a GitHub issue, and the assignee is the lock.
+- Nurgul: ClickHouse (`stats.py`, `tofu-redact stats`), and the GitHub Action (`infra/`, `action.yml`, `demo-plan.yml`).
+- Shashwat: Vonage (`vault.py`, `tofu-redact reveal`), Google Cloud Secret Manager via WIF, and the Aikido scan.
+
+**Pick rules (decide in 15 minutes, not an hour):**
+- **Pick 1 (pipeline):** tests green, `scan` works offline on both fixtures, lower leak rate with no more
+  false alarms on `data/test.jsonl`, simpler code on a tie. The other build's better pieces (a regex rule,
+  a test) come over as small PRs.
+- **Pick 2 (model):** the highest platform score, then the quantized local score. The smallest model within
+  noise of the best wins. Both iteration logs go into the README as "what worked and what didn't".
+- If one of us is blocked at a pick, the other's build wins by default. Nobody waits.
 
 ## 1. What we are building (one paragraph)
 
@@ -114,6 +176,20 @@ meaning — offline. Together they leak X% less than regex alone, with fewer fal
 - Public GitHub repo, README with setup steps, docs of all APIs/tools used, 2-minute video.
 - Side challenges: Aikido "Most Secure Build" (screenshot of the report), Vonage 2FA, ClickHouse.
 
+**Partner technologies (need 4, each doing real work):**
+
+| Partner | Job in tofu-redact | Built by |
+|---|---|---|
+| distil labs | Trains the small offline model | Both (each trains their own; Pick 2 decides) |
+| Google Gemini | Cloud model column in the results table, and drafts synthetic seed examples that a person checks. Sees synthetic data only and is never in the redaction path | Both |
+| ClickHouse | Redaction stats and audit trail: what was found, which category, and when an original was revealed | Nurgul |
+| Vonage | Phone-code check before revealing an original value (`tofu-redact reveal`) | Shashwat |
+| Google Cloud | Secret Manager holds our API keys (Vonage, Gemini). The GitHub Action reads them through Workload Identity Federation, so GitHub holds no long-lived keys. Original secret values stay local | Shashwat |
+| Aikido | Security scan for "Most Secure Build". **Counts only if organizers confirm** | Shashwat |
+
+Considered and dropped: Cortea (financial fraud audit, no general API), F13 (no brief), Tavily and Gradium
+(web search and voice don't fit an offline CI tool), Qontext.
+
 ## 3. Hard rules (never break these)
 
 1. **The redaction path must run fully offline.** No network calls in `src/tofu_redact/` `detect.py`,
@@ -130,7 +206,7 @@ meaning — offline. Together they leak X% less than regex alone, with fewer fal
    copied into `train.jsonl`, the seed examples, the generation prompt, the mutators or the validator. When
    the teacher misses a case, add a rule to the prompt or a seed example, never a test row (skill: "When the
    teacher scores low"). After the freeze, `test.jsonl` changes only to fix a wrong label, logged in the run
-   log. We build the test set together (75 rows each, docs/RACE.md) and review it together, as the skill
+   log. We build the test set together (75 rows each, section 10) and review it together, as the skill
    requires.
    Agents follow the same rule: no prompt holds test rows while it writes training data.
 5. **Pin every GitHub Action by full commit SHA**, never by tag (lesson from the March 2026 Trivy/KICS
@@ -247,7 +323,7 @@ output JSON as a string):
 
 ## 6. Data
 
-We race (docs/RACE.md): each of us has **our own distil-cli project directory**, in the layout of the
+We race (section 0): each of us has **our own distil-cli project directory**, in the layout of the
 `distil-cli` skill (`protocols/run-log.md`), used as written. The contract both builds share lives in
 `model/shared/`.
 
@@ -436,54 +512,60 @@ CREATE TABLE IF NOT EXISTS reveal_events (
 
 Never store original secret values in ClickHouse; only labels, counts and metadata.
 
-## 10. Tasks (we race: both of us do every task)
+## 10. Timeline and milestones
 
-We don't split the work. Each of us builds every milestone with our own agents, on our own `<name>/`
-branches, and we pick the better build at **Pick 1 (M2, the pipeline)** and **Pick 2 (M3b, the model)**.
-Times, agent setup and copy-paste prompts: **docs/RACE.md**. Milestone table: HACKATHON.md "Our project".
+Re-timed Sat 28 Nov, 17:20, for the race (section 0). Job times are from the distil labs skill: about 5 min
+per teacher round, 5–25 min to generate 1,500 rows, about 50 min to train 4B, 1–1.5 h per iteration.
 
-**Together (shared contract, on `main`):**
+### Saturday, hour by hour
 
-- [ ] M0: setup on both laptops from the skill's "Setup in 10 minutes" (`distil update`, `distil auth`,
-      `distil skill install`, `distil billing balance`, `brew install llama.cpp`, the account email in
-      `#general` on the distil labs Slack for the $150). `data/labels.md`, `model/shared/` (use-case.md,
-      job_description.json, 3 seed rows, config.v1.yaml). Ask the organizers anything open before 18:00 Sat.
-- [ ] M1: merge both 75-row halves into `data/test.jsonl` (+ `test.meta.jsonl`), review 10 rows each, teacher
-      rounds (each runs one; the two runs give the noise), agree the prompt fix, **freeze** prompt and test set
-- [ ] Pick 1 (M2) and Pick 2 (M3b) by the rules in docs/RACE.md
+| Time | Together | Each of us, with our agents |
+|---|---|---|
+| **17:30–18:00** | **M0 kickoff.** Agree `data/labels.md`. Draft `model/shared/` together (use-case answers, `task_description`, judge rubric, 3 seed rows) and merge it. Ask the organizers anything open before 18:00, when their one-on-ones end. | Setup: `distil auth`, `distil billing balance`, `distil skill install`, `brew install llama.cpp`, `just setup`, `.env` with `DISCORD_WEBHOOK_URL`. Post the distil account email in `#general` on their Slack for the $150. |
+| **18:00–18:45** | — | **A** uploads the root Dataset from `model/shared/` to our own account, then runs Phase 3 make-rows: **75 test rows each**. **B and C** start. |
+| **18:45–19:15** | **Test set.** Merge both halves into `data/test.jsonl` (150 rows, drop duplicates). Each reviews 10 rows and fixes anything that doesn't look like a real engagement. | — |
+| **19:15–19:45** | **Teacher rounds.** Each runs a teacher evaluation on the merged set; the two runs give the noise. Read the teacher's wrong answers together and agree the prompt fix (at most 2 rounds tonight). **Freeze** the prompt and test set and merge them to `main`. | — |
+| **19:45–20:15** | — | **M1.** A writes **our own** generation instructions, mutators and validator: this is where the builds differ. Smoke 128 rows (read 10), `--dry-run` price, generate 1,500, **train `Qwen3.5-4B` and `Qwen3.5-2B` at once**. |
+| **20:15–21:00** | — | B and C: `tofu-redact scan` end to end with Wi-Fi off, using the **base** model on local `llama-server`. First rows in `eval/results.md`. |
+| **21:00–21:15** | **Pick 1 (M2).** Compare both `<name>/main` branches by the pick rules. Merge the winner to `main`. | — |
+| **21:15–22:45** | — | Trainings finish. A: platform scores into `eval/lift-<name>.md`, then the **laptop dry run** (merge → GGUF → Q4_K_M → `llama-server`) and `score_local.py` on the quantized model. C: `run_eval.py` with our model on the winning pipeline. Integration issues start on `main`. |
+| **22:45–23:15** | **M3: today's output.** Both post lift, quantized score and results to Discord. Error review together: platform failure logs and `eval/errors.md`. Each picks **one** change for iteration 2. | — |
+| **23:15–23:45** | — | A: top-up of 300–700 rows with that one change, train again overnight. Queue only low-risk overnight tasks (tests, README draft). Sleep. |
 
-**Each of us (agent A: model, in our own Claude Code tab; agents B and C: Orca workers):**
+### Sunday
 
-- [ ] M1 (A): own project dir `model/tofu-redact-detector-<name>/` with `log.md`; root Dataset from
-      `model/shared/`; 75 test rows; after the freeze, our own generation instructions, mutators and
-      validator; smoke 128; generate 1,500; **train `Qwen3.5-4B` and `Qwen3.5-2B` at once**. Price every
-      job with `--dry-run` and log it
-- [ ] M2 (B): repo scaffold, `chunker.py`, `regex_rules.py` (incl. state sensitive attributes, hidden
-      Unicode), `redact.py` (consistent placeholders, host pseudonyms, output still parses), `cli.py` with
-      `scan <dir>` and stdin, tests
-- [ ] M2 (C): `detect.py` against the **base** model on local `llama-server`; `eval/run_eval.py` with
-      regex-only, Betterleaks-only and base-model rows; `data/fixtures/engagement/` (section 11 leaks, all fake)
-- [ ] M3 (A): platform scores into `eval/lift-<name>.md`; laptop dry run (merge → GGUF → Q4_K_M →
-      `llama-server`) and `score_local.py` on the quantized model; one change for iteration 2, top-up of
-      300–700 rows started before sleeping
-- [ ] M3 (C): trained, hybrid and Gemini rows in `eval/results.md`; `eval/errors.md`
-- [ ] Post each milestone with `just notify`
+| Time | What |
+|---|---|
+| 08:00–10:00 | Each: read the iteration-2 scores and failure logs. Iteration 3 only if it finishes by 10:00. |
+| **10:00, Pick 2 (M3b)** | Compare every student of both of us. Ship the **smallest model within noise of the best**. Its `lift-<name>.md` becomes `eval/lift.md`, with the hardware line. |
+| 10:00–11:00 | M4, feature freeze at 11:00. |
+| 11:00–12:30 | M5: video and README. |
+| **13:30** | M6: submit. |
 
-**Built once, on `main`, after Pick 1 (the only split; one GitHub issue each):**
+### Milestones (done when the artifact exists)
 
-- [ ] Nurgul's fleet: `stats.py` (chDB) + `tofu-redact stats`; `infra/` + `action.yml` + `demo-plan.yml`
-      green on a demo PR (the fake client repo doubles as `data/fixtures/engagement/`)
-- [ ] Shashwat's fleet: `vault.py` + `tofu-redact reveal` with Vonage Verify; Google Cloud Secret Manager
-      via WIF; Aikido scan + screenshot
-- [ ] Both: README (pitch, architecture, setup, results, partner tech, API docs, hardware, what worked in
-      each build), the video, the submission form; repo check for secrets, `.env.example` complete
+A milestone is done when **each** of us has its artifact on our own `<name>/` branches, and the shared
+artifacts are on `main`. If one of us slips, the other's build carries on: take the fallback and move on.
 
-Stop iterating when the student is within noise of the teacher, two iterations in a row don't improve it,
-the budget is spent, or the next training would not finish by Sunday 10:00.
+| # | Target | Done when this artifact exists | Who | Fallback if late |
+|---|---|---|---|---|
+| **M0** | Sat 18:00 | Both laptops set up. `data/labels.md` and `model/shared/` merged to `main`. Open questions asked | Together | — |
+| **M1** | Sat 20:15 | **Shared:** test set (150 rows, 75 each) merged, reviewed and **frozen with the prompt** after the teacher rounds (`data/test.jsonl`, by 19:45). **Each:** own generation prompt, mutators and validator, smoke checked, 1,500 rows generated, **4B + 2B training submitted**, ids and prices in own `log.md` | Together, then each | Freeze after the best teacher round so far |
+| **M2** | Sat 21:00, **Pick 1** | **Each:** `tofu-redact scan` end to end with Wi-Fi off, using the base model on `llama-server`; first rows in `eval/results.md`. Then the better pipeline goes to `main` | Each, then together | Regex only end to end; the model step comes later |
+| **M3** | Sat 23:00, **today's output** | **Each:** iteration 1 trained; `eval/lift-<name>.md` (platform scores + quantized `score_local.py`); `eval/results.md` with all columns; `eval/errors.md`; posted to Discord; iteration-2 top-up running overnight | Each | Results with iteration 1 only |
+| **M3b** | Sun 10:00, **Pick 2** | Smallest student within noise of the best, quantized and swapped in. Final `eval/lift.md` with the hardware line | Together | Ship the best model so far |
+| **M4** | **Sun 11:00, feature freeze** | GitHub Action green on a demo PR, posting the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved | Integration owners (section 0) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the lift or results table |
+| **M5** | Sun 12:30 | 2-minute video uploaded (script: section 11). README complete: pitch, architecture, setup, results, partner tech, API docs, hardware, what worked in each build | Both | One continuous take, no editing |
+| **M6** | **Sun 13:30** | Submitted: form, video link, repo link, **test set**, **hardware**, Aikido screenshot, competition opt-in. Repo checked for secrets, `.env.example` complete | Both | — |
+| — | Sun 14:00 | Hard deadline. Nothing counts after it | — | — |
+| — | Sun 15:30 | Live demos (5-minute pitch if we're a finalist) | Both | — |
+
+**Stop iterating** when the student is within noise of the teacher, two iterations in a row don't improve
+it, the budget is spent, or the next training would not finish by Sunday 10:00.
 
 **Fallback rule:** keep building against the base model until a trained one is ready. The app does not
-change when the model file is swapped. If one build is blocked at a pick, the other wins by default. If late,
-cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the lift table or the results table.
+change when the model file is swapped. If late, cut in this order: Google Cloud, Vonage, ClickHouse.
+Never cut the lift table or the results table.
 
 ## 11. Demo: "Consultant, day 1 of a migration"
 
