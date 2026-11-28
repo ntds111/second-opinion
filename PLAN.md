@@ -39,13 +39,15 @@ shared contract changes only through a PR that both of us approve.
 |---|---|
 | Types and output format | `data/labels.md` |
 | The model contract: `use-case.md`, `job_description.json` (system prompt + judge rubric), the 3 seed rows, `config.v1.yaml` for the root and the test-set generation | `model/shared/` |
-| The frozen test set (150 rows) and its categories | `data/test.jsonl`, `data/test.meta.jsonl` |
+| Both test sets, once frozen (each person builds their own, below) | `data/test-<name>.jsonl`, `data/test-<name>.meta.jsonl` |
+| The submitted test set: the Pick 2 winner's own set, copied at Pick 2 | `data/test.jsonl`, `data/test.meta.jsonl` |
 | The detector interface: `detect(chunk: str) -> list[dict]`, each `{"text": str, "type": str}` | `src/tofu_redact/detect.py` |
 
 | Ours (each person separately) | Path or name |
 |---|---|
 | distil labs account and credits ($200 each) | own login |
 | distil-cli project directory and run log | `model/tofu-redact-detector-<name>/` (`log.md`) |
+| Our own test set (150 rows) and its categories, until it is frozen | `data/test-<name>.jsonl`, `data/test-<name>.meta.jsonl` |
 | What we try in training: generation prompt, mutators, validator, top-ups | inside our project directory |
 | All code, until a pick | branches `<name>/*`, integration branch `<name>/main` |
 | Lift table | `eval/lift-<name>.md` |
@@ -69,10 +71,14 @@ or the score. It's the one place we split; each is a GitHub issue, and the assig
 
 **Pick rules (decide in 15 minutes, not an hour):**
 - **Pick 1 (pipeline):** tests green, `scan` works offline on both fixtures, lower leak rate with no more
-  false alarms on `data/test.jsonl`, simpler code on a tie. The other build's better pieces (a regex rule,
+  false alarms on both test sets (`data/test-nurgul.jsonl`, `data/test-shashwat.jsonl`), simpler code on a tie. The other build's better pieces (a regex rule,
   a test) come over as small PRs.
-- **Pick 2 (model):** the highest platform score, then the quantized local score. The smallest model within
-  noise of the best wins. Both iteration logs go into the README as "what worked and what didn't".
+- **Pick 2 (model): cross-test.** Each platform score is on its owner's own test set, so platform scores
+  alone don't compare. Each finalist student, quantized, runs `eval/run_eval.py` on **both** test sets on one
+  laptop. The best entity F1 over both sets wins (lower leak rate on a tie), and the smallest model within
+  noise of the best ships. Its owner's set becomes the submitted `data/test.jsonl`, and its
+  `lift-<name>.md` becomes `eval/lift.md`. Both iteration logs go into the README as "what worked and what
+  didn't".
 - If one of us is blocked at a pick, the other's build wins by default. Nobody waits.
 
 ## 1. What we are building (one paragraph)
@@ -205,9 +211,10 @@ Considered and dropped: Cortea (financial fraud audit, no general API), F13 (no 
 4. **The test set never trains the model.** Test rows go only into the Dataset's test split. No test row is
    copied into `train.jsonl`, the seed examples, the generation prompt, the mutators or the validator. When
    the teacher misses a case, add a rule to the prompt or a seed example, never a test row (skill: "When the
-   teacher scores low"). After the freeze, `test.jsonl` changes only to fix a wrong label, logged in the run
-   log. We build the test set together (75 rows each, section 10) and review it together, as the skill
-   requires.
+   teacher scores low"). After the freeze, a test set changes only to fix a wrong label, logged in the run
+   log. Each of us builds our own test set (150 rows, section 6) and reviews 15–20 of its rows with the other
+   person, as the skill requires. Neither of us ever trains on the other's test set either: the Pick 2
+   cross-test depends on it.
    Agents follow the same rule: no prompt holds test rows while it writes training data.
 5. **Pin every GitHub Action by full commit SHA**, never by tag (lesson from the March 2026 Trivy/KICS
    action hijack). Workflows use `permissions: {}` by default and grant the minimum per job. The Action
@@ -347,8 +354,9 @@ model/tofu-redact-detector-<name>/   distil-cli project directory, one per perso
                                      one run directory per job, created by distil-cli
 data/
   labels.md            types + output format, agreed by both (M0)
-  test.jsonl           the FROZEN test set (100–150 rows), copied from the frozen Dataset. What we
-                       submit, what eval/run_eval.py reads, never edited after the freeze
+  test-<name>.jsonl    each person's own FROZEN test set (150 rows), copied from their frozen Dataset,
+                       never edited after the freeze; test-<name>.meta.jsonl holds each row's category
+  test.jsonl           the submitted test set: the Pick 2 winner's own set, copied at Pick 2
   fixtures/            realistic fake OpenTofu projects + generated plan outputs for the demo
   fixtures/engagement/ the demo folder after `state pull` (section 11): client repo, client.tfstate,
                        prod.tfvars, ci.log, notes/ ticket
@@ -358,11 +366,13 @@ data/
 more just to reach a count: the first generation fills the train split. Gemini may draft them (synthetic
 input only); a person checks every one.
 
-**Test set (shared, 150 rows):** each of us builds **75 rows** with distil-cli Phase 3 (make-rows into the
-test split) under the shared prompt, optionally starting from a few real-looking rows from `tofu plan
--refresh=false` on fake configs. We merge both halves into `data/test.jsonl` (no duplicates), each review 10
-rows and fix anything that doesn't look like a real engagement. The set is **frozen with the system prompt
-after the teacher rounds**, and both of us put that same `test.jsonl` into every Dataset we train from.
+**Test sets (one each, 150 rows, no merge):** each of us builds our own **150 rows** with distil-cli Phase 3
+(make-rows into the test split) under the shared prompt and `config.v1.yaml`, optionally starting from a few
+real-looking rows from `tofu plan -refresh=false` on fake configs, saved as `data/test-<name>.jsonl` with
+`data/test-<name>.meta.jsonl`. Each of us reviews 15–20 rows of our own set with the other person and fixes
+anything that doesn't look like a real engagement. Each set is **frozen with the system prompt after the
+teacher rounds**, and each of us puts our own set into every Dataset we train from. At Pick 2 the finalists
+are cross-tested on both sets (section 0), and the winner's set becomes the submitted `data/test.jsonl`.
 
 **Example sources (all synthetic):** `tofu plan` of fake AWS resources (RDS, IAM, S3, Lambda env vars,
 Kubernetes manifests via provider), GitHub Actions logs with leaked env vars, error messages containing
@@ -427,8 +437,8 @@ scores the **quantized** model served by our `llama-server` on the same test set
 we claim for the offline product. Read the platform's per-row failure logs after every training
 (distil-cli `protocols/error-analysis.md`); they decide the next iteration's one change.
 
-**B. Product evidence (`eval/run_eval.py`): why the hybrid beats regex.** Score any detector on
-`data/test.jsonl` and write `eval/results.md` + `eval/results.csv`, plus `eval/errors.md`: misses and false
+**B. Product evidence (`eval/run_eval.py`): why the hybrid beats regex.** Score any detector on a
+test set file (`data/test-<name>.jsonl`, later `data/test.jsonl`) and write `eval/results.md` + `eval/results.csv`, plus `eval/errors.md`: misses and false
 alarms per detector. That report is our error view (there is no UI) and an input to each iteration's error
 review, next to the platform's logs.
 
@@ -443,8 +453,8 @@ Detectors to compare:
    model holds up against a big cloud model. Use the strongest Gemini (currently `gemini-4-carbon`),
    with the model ID in one config file (AGENTS.md rule 6). Gemini sees only the synthetic test rows.
 
-Per-category numbers need a category per test row. Keep it in `data/test.meta.jsonl` (same line order as
-`data/test.jsonl`), because a Dataset row holds only `messages`. Take it from the generation's mutator value
+Per-category numbers need a category per test row. Keep it in the test set's `.meta.jsonl` (same line
+order as its `.jsonl`), because a Dataset row holds only `messages`. Take it from the generation's mutator value
 if the output records it; otherwise tag it during the review.
 
 Metrics: **leak rate** (share of true entities missed, headline), precision, F1, per-label leak rate,
@@ -522,9 +532,9 @@ per teacher round, 5–25 min to generate 1,500 rows, about 50 min to train 4B, 
 | Time | Together | Each of us, with our agents |
 |---|---|---|
 | **17:30–18:00** | **M0 kickoff.** Agree `data/labels.md`. Draft `model/shared/` together (use-case answers, `task_description`, judge rubric, 3 seed rows) and merge it. Ask the organizers anything open before 18:00, when their one-on-ones end. | Setup: `distil auth`, `distil billing balance`, `distil skill install`, `brew install llama.cpp`, `just setup`, `.env` with `DISCORD_WEBHOOK_URL`. Post the distil account email in `#general` on their Slack for the $150. |
-| **18:00–18:45** | — | **A** uploads the root Dataset from `model/shared/` to our own account, then runs Phase 3 make-rows: **75 test rows each**. **B and C** start. |
-| **18:45–19:15** | **Test set.** Merge both halves into `data/test.jsonl` (150 rows, drop duplicates). Each reviews 10 rows and fixes anything that doesn't look like a real engagement. | — |
-| **19:15–19:45** | **Teacher rounds.** Each runs a teacher evaluation on the merged set; the two runs give the noise. Read the teacher's wrong answers together and agree the prompt fix (at most 2 rounds tonight). **Freeze** the prompt and test set and merge them to `main`. | — |
+| **18:00–18:45** | — | **A** uploads the root Dataset from `model/shared/` to our own account, then runs Phase 3 make-rows: **150 test rows each**, our own set. **B and C** start. |
+| **18:45–19:15** | **Test set review.** No merge: each reads 15–20 rows of their own set with the other and fixes anything that doesn't look like a real engagement. | — |
+| **19:15–19:45** | **Teacher rounds.** Each runs two teacher evaluations on their own set; the two runs give the noise. Read the teacher's wrong answers together and agree the prompt fix (at most 2 rounds tonight). **Freeze** the shared prompt and both test sets and merge them to `main` (`data/test-<name>.jsonl`). | — |
 | **19:45–20:15** | — | **M1.** A writes **our own** generation instructions, mutators and validator: this is where the builds differ. Smoke 128 rows (read 10), `--dry-run` price, generate 1,500, **train `Qwen3.5-4B` and `Qwen3.5-2B` at once**. |
 | **20:15–21:00** | — | B and C: `tofu-redact scan` end to end with Wi-Fi off, using the **base** model on local `llama-server`. First rows in `eval/results.md`. |
 | **21:00–21:15** | **Pick 1 (M2).** Compare both `<name>/main` branches by the pick rules. Merge the winner to `main`. | — |
@@ -537,7 +547,7 @@ per teacher round, 5–25 min to generate 1,500 rows, about 50 min to train 4B, 
 | Time | What |
 |---|---|
 | 08:00–10:00 | Each: read the iteration-2 scores and failure logs. Iteration 3 only if it finishes by 10:00. |
-| **10:00, Pick 2 (M3b)** | Compare every student of both of us. Ship the **smallest model within noise of the best**. Its `lift-<name>.md` becomes `eval/lift.md`, with the hardware line. |
+| **10:00, Pick 2 (M3b)** | **Cross-test** every finalist of both of us on both test sets (`eval/run_eval.py`, quantized, one laptop). Ship the **smallest model within noise of the best**. Its owner's set becomes `data/test.jsonl` and its `lift-<name>.md` becomes `eval/lift.md`, with the hardware line. |
 | 10:00–11:00 | M4, feature freeze at 11:00. |
 | 11:00–12:30 | M5: video and README. |
 | **13:30** | M6: submit. |
@@ -550,10 +560,10 @@ artifacts are on `main`. If one of us slips, the other's build carries on: take 
 | # | Target | Done when this artifact exists | Who | Fallback if late |
 |---|---|---|---|---|
 | **M0** | Sat 18:00 | Both laptops set up. `data/labels.md` and `model/shared/` merged to `main`. Open questions asked | Together | — |
-| **M1** | Sat 20:15 | **Shared:** test set (150 rows, 75 each) merged, reviewed and **frozen with the prompt** after the teacher rounds (`data/test.jsonl`, by 19:45). **Each:** own generation prompt, mutators and validator, smoke checked, 1,500 rows generated, **4B + 2B training submitted**, ids and prices in own `log.md` | Together, then each | Freeze after the best teacher round so far |
+| **M1** | Sat 20:15 | **Each:** own test set (150 rows) reviewed and **frozen with the shared prompt** after the teacher rounds (`data/test-<name>.jsonl`, on `main` by 19:45); own generation prompt, mutators and validator, smoke checked, 1,500 rows generated, **4B + 2B training submitted**, ids and prices in own `log.md` | Together, then each | Freeze after the best teacher round so far |
 | **M2** | Sat 21:00, **Pick 1** | **Each:** `tofu-redact scan` end to end with Wi-Fi off, using the base model on `llama-server`; first rows in `eval/results.md`. Then the better pipeline goes to `main` | Each, then together | Regex only end to end; the model step comes later |
 | **M3** | Sat 23:00, **today's output** | **Each:** iteration 1 trained; `eval/lift-<name>.md` (platform scores + quantized `score_local.py`); `eval/results.md` with all columns; `eval/errors.md`; posted to Discord; iteration-2 top-up running overnight | Each | Results with iteration 1 only |
-| **M3b** | Sun 10:00, **Pick 2** | Smallest student within noise of the best, quantized and swapped in. Final `eval/lift.md` with the hardware line | Together | Ship the best model so far |
+| **M3b** | Sun 10:00, **Pick 2** | Cross-test on both sets done. Smallest student within noise of the best, quantized and swapped in. `data/test.jsonl` = the winner's set. Final `eval/lift.md` with the hardware line | Together | Ship the best model so far |
 | **M4** | **Sun 11:00, feature freeze** | GitHub Action green on a demo PR, posting the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved | Integration owners (section 0) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the lift or results table |
 | **M5** | Sun 12:30 | 2-minute video uploaded (script: section 11). README complete: pitch, architecture, setup, results, partner tech, API docs, hardware, what worked in each build | Both | One continuous take, no editing |
 | **M6** | **Sun 13:30** | Submitted: form, video link, repo link, **test set**, **hardware**, Aikido screenshot, competition opt-in. Repo checked for secrets, `.env.example` complete | Both | — |
