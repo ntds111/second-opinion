@@ -109,6 +109,9 @@ the Betterleaks/Gitleaks rule lists are wording for prompts and mutators, not ro
 | Who | Chip | RAM | Free disk |
 |---|---|---|---|
 | Nurgul | Apple M1 Pro | 16 GB | 156 GB |
-| Shashwat | _fill in_ | _fill in_ | _fill in_ |
+| Shashwat | Apple M2 | 8 GB | 256 GB disk (total) |
 
-A 4B student at Q4_K_M needs about 2.5 GB of RAM, so both sizes we train (`Qwen3.5-4B`, `Qwen3.5-2B`) fit.
+A 4B student at Q4_K_M needs about 2.5 GB of RAM, so both sizes we train (`Qwen3.5-4B`, `Qwen3.5-2B`) run
+on both laptops. The 8 GB M2 is the smaller hardware, which scores higher, so it is the one to quote in the
+submission if the quantized model runs well there. The merge step (`tools/merge.py`) loads the full 16-bit
+model (about 8 GB for 4B), so a 4B merge may be slow or fail on 8 GB; run it on the 16 GB laptop if needed.
