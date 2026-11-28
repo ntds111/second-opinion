@@ -4,4 +4,5 @@
 - Teacher: `zai.glm-5.3-low-thinking`; judge: `zai.glm-5.3-low-thinking` (unchanged rubric)
 - Why: second identical run on the re-frozen set; the spread gives the new noise figure.
 - Price (dry run, 2026-11-29): $1.03 (138,755 tokens), balance $200.00.
-- TeacherEvaluation: `d5e70781-0bc6-4e61-9b21-56e8c687ec76` · Status: submitted · Score (llm-as-a-judge): -
+- TeacherEvaluation: `d5e70781-0bc6-4e61-9b21-56e8c687ec76` · Status: `JOB_SUCCESS` · Score (llm-as-a-judge): **0.9459** (reference-free 0.9635, binary 0.6467, rouge 0.9445)
+- 26 of 150 rows scored < 1. Outputs: `output/metrics.json`, `output/predictions.jsonl`, `output/wrong-answers.txt`, `output/job.log`. Row 96 now scores 1.0.
