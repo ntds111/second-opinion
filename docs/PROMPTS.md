@@ -81,8 +81,10 @@ src/tofu_redact/detect.py, eval/ (except lift-*.md) and data/fixtures/. You neve
 training data, seeds or data/test.jsonl. Never touch <other>/ branches.
 - detect.py: detect(chunk: str) -> list[dict], each {"text": str, "type": str}. It calls the
   OpenAI-compatible API of llama-server on 127.0.0.1:8080 (httpx), always sending the frozen
-  system prompt from model/shared/job_description.json. Validate with pydantic, retry once on
-  bad JSON, then return [] and log it (the regex results still stand). Only 127.0.0.1.
+  system prompt from model/shared/job_description.json, temperature 0, thinking off, output
+  capped. Validate with pydantic, retry once on bad JSON, then return [] and log it (the regex
+  results still stand). Drop any entity whose text is not an exact substring of the chunk or
+  whose type is not one of the 6 in data/labels.md. Only 127.0.0.1.
 - eval/run_eval.py: scores detectors on data/test.jsonl (until it is frozen, use 5 fake rows in
   eval/fixtures/). Rows: regex only, Betterleaks only, base model, trained model, hybrid, Gemini
   (google-genai, model ID in eval/config, marked "not offline"). Writes eval/results.md, .csv and
