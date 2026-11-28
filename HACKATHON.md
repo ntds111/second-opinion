@@ -330,14 +330,18 @@ Two people. Neither has trained or evaluated an LLM before, and both want to lea
 
 **Our solution.** `tofu-redact scan ./engagement/`, run **offline** after the state pull and before the AI agent opens the folder. The agent only gets the redacted copy.
 1. Regex, Betterleaks, the state's sensitive attributes and a hidden-Unicode check catch the obvious secrets.
-2. Our small AI model (~1B, trained with distil labs, running locally) catches the context-dependent ones and reworded prompt injections.
+2. Our small AI model (≤ 4B, trained with distil labs, quantized and running on the laptop) catches the context-dependent ones and reworded prompt injections.
 3. Secrets become placeholders like `[PASSWORD_1]`, internal hosts become stable pseudonyms like `db-host-1`, injections are masked.
 4. The map of originals stays local and encrypted. Revealing a value needs a Vonage phone code. Stats go to a local ClickHouse.
 5. The same tool runs in CI on plan output before it's posted to a PR (GitHub Action).
 
 Demo: "Consultant, day 1 of a migration", in PLAN.md section 11.
 
-**How we win.** A results table on 50 unseen examples comparing regex alone, the untrained model, our trained model, regex plus model, and a big cloud model (Gemini). The goal: regex plus model leaks clearly less, with few false alarms, and our small offline model holds up against Gemini.
+**How we win.** Two tables on our submitted test set (100–150 rows).
+1. **The official one (40% of judging): lift.** It compares the base model, our student and the GLM 5.3 teacher, scored by the platform. Next to it goes the quantized model's score on our laptop, with its size and speed.
+2. **The product one.** It compares regex alone, Betterleaks, the untrained model, our trained model, regex plus model, and a big cloud model (Gemini). The goal: regex plus model leaks clearly less, with few false alarms, and our small offline model holds up against Gemini.
+
+The distil labs briefing and skill decide how we train and measure (PLAN.md, top).
 
 **Partner technologies (need 4, each doing real work)**
 | Partner | Job in tofu-redact | Owner |
@@ -357,35 +361,41 @@ Considered and dropped: Cortea (financial fraud audit, no general API, would jus
 
 | Person | ML stage | Engineering |
 |---|---|---|
-| **Shashwat** | **Training:** `job_description.md`, 30–50 seed examples (Gemini drafts, Shashwat checks), distil labs runs, GGUF and Ollama Modelfile | `detect.py` (Ollama client), OpenTofu demo in `infra/`, GitHub Action, Vonage reveal, Google Cloud Secret Manager, Aikido scan |
-| **Nurgul** | **Evaluation:** 50 held-out test examples in `data/test/`, `eval/run_eval.py`, Gemini baseline, results table, error report | CLI, chunker, regex and Betterleaks, redaction, ClickHouse stats, tests, README |
+| **Shashwat** | **Training:** the distil-cli project `model/tofu-redact-detector/` (run log `log.md`), `job_description.json`, `config.yaml`, 3 seed rows, teacher rounds, generation, training 4B + 2B, merge → GGUF → Q4_K_M → `llama-server` | `detect.py` (local `llama-server` client), OpenTofu demo in `infra/`, GitHub Action, Vonage reveal, Google Cloud Secret Manager, Aikido scan |
+| **Nurgul** | **Evaluation:** the test set (100–150 rows, distil-cli Phase 3, frozen to `data/test.jsonl`), `eval/lift.md` (platform + quantized `score_local.py`), `eval/run_eval.py`, Gemini baseline, results table, error report | CLI, chunker, regex and Betterleaks, redaction, ClickHouse stats, tests, README |
 
-**Keeping the test honest**
-- Nurgul writes the test set alone. Shashwat doesn't open `data/test/`, and it never goes into training.
-- Nurgul doesn't read the seed examples until the results table is done.
-- Agents follow the same rule: don't paste test examples into a prompt that also writes seeds.
+**Keeping the test honest** (PLAN.md hard rule 4)
+- Nurgul owns the test set. It goes only into the Dataset's test split, never into `train.jsonl`, seeds, the generation prompt, mutators or the validator.
+- We review 15–20 test rows together, as the skill requires. After the freeze, rows change only to fix a wrong label, logged in `log.md`.
+- Agents follow the same rule: no prompt holds test rows while it writes training data.
 
 **Learning together**
-- **Kickoff, 30 min:** read the distil labs quickstart together and agree on the labels (`PASSWORD`, `HOSTNAME`, ...) and the JSON output format.
-- **Error analysis, Sat evening:** go through the model's misses together and decide what goes into training run 2.
+- **Kickoff, 30 min:** read the distil labs skill together (`distil-hackathon`), and agree on the types (`PASSWORD`, `INTERNAL_HOST`, ...), the JSON output format and `use-case.md`.
+- **Teacher rounds:** read the teacher's wrong answers together and agree the prompt fix, then freeze.
+- **Error analysis after each training:** go through the platform's failure logs and `eval/errors.md` together and pick the one change for the next iteration.
 
 **Milestones.** We work in parallel and meet at each milestone. A milestone is done only when its artifact is on `main`. If one slips, take its fallback and move on.
 
 | # | Target time | Done when this artifact exists | Owner | Fallback if late |
 |---|---|---|---|---|
-| **M0** | Sat, right away | `data/labels.md` (labels and output format) agreed by both | Both | — |
-| **M1** | Sat 13:00 | Training run 1 started (run ID in `data/README.md`), **and** `data/test/test.jsonl` committed and locked | Shashwat, Nurgul | Start training with 20 seeds, add more in run 2 |
-| **M2** | Sat 17:00 | `tofu-redact scan` on the demo engagement folder (and `tofu plan \| tofu-redact`) works end to end with Wi-Fi off, using the **base** model. First rows in `eval/results.md`: regex only, Betterleaks only, base model | Nurgul (CLI, eval), Shashwat (`detect.py`, Ollama) | Regex only end to end; the model step comes later |
-| **M3** | Sat 23:00 | Trained model swapped in. `eval/results.md` has all columns (regex, Betterleaks, base, trained, regex + trained, Gemini) plus `eval/errors.md` | Nurgul (eval), Shashwat (model) | Results with run 1 only; skip run 2 |
-| **M4** | **Sun 11:00, feature freeze** | GitHub Action runs green on a demo PR and posts the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved. | Shashwat (Action, Vonage, Aikido), Nurgul (ClickHouse) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the results table. |
-| **M5** | Sun 12:30 | 2-minute video uploaded (script: PLAN.md section 11). README complete: pitch, architecture, setup, results, partner tech, API docs | Nurgul (README, narration), Shashwat (screen recording) | One continuous take, no editing |
-| **M6** | **Sun 13:30** | Submitted: form, video link, repo link, Aikido screenshot, competition opt-in. Repo checked for secrets and `.env.example` complete. | Shashwat (form), Nurgul (repo check) | — |
+Re-timed Sat 28 Nov, 17:15, after the distil labs briefing. The 13:00 and 17:00 targets had slipped. Job times are from the skill: teacher round about 5 min, generating 1,500 rows 5–25 min, training about 50 min for 4B, 1–1.5 h per iteration.
+
+| # | Target time | Done when this artifact exists | Owner | Fallback if late |
+|---|---|---|---|---|
+| **M0** | Sat 18:00 | Skill setup done for both (`distil auth`, `distil skill install`, credits, `brew install llama.cpp`). `data/labels.md` and `use-case.md` agreed. Open questions asked before the organizers' one-on-ones end at 18:00 | Both | — |
+| **M1** | Sat 20:00 | Root Dataset uploaded. Test set built (100–150 rows, 15–20 reviewed together). Teacher rounds done. **Prompt and test set frozen** (`data/test.jsonl`). 128-row smoke checked, 1,500 rows generated, **4B + 2B training submitted**. All ids and prices in `log.md` | Shashwat (Dataset, training), Nurgul (test set) | Freeze after the best teacher round so far; skip round 3 |
+| **M2** | Sat 21:00 | `tofu-redact scan` on the demo engagement folder (and `tofu plan \| tofu-redact`) works end to end with Wi-Fi off, using the **base** model on local `llama-server`. First rows in `eval/results.md`: regex only, Betterleaks only, base model | Nurgul (CLI, eval), Shashwat (`detect.py`, llama-server) | Regex only end to end; the model step comes later |
+| **M3** | Sun 00:00 | Iteration 1 trained. **Laptop dry run**: merge → GGUF → Q4_K_M → `llama-server`, `score_local.py` on the quantized model. First `eval/lift.md`. `eval/results.md` with all columns plus `eval/errors.md`. **Iteration-2 top-up (300–700 rows, one change) started before sleeping** | Nurgul (lift, eval), Shashwat (model) | Results with iteration 1 only |
+| **M3b** | Sun 10:00 | Last training finished (iterations 3–4 Sunday morning if they help). Smallest student within noise of the best picked, quantized and swapped in. Final `eval/lift.md` with the quantized score and hardware line | Shashwat (model), Nurgul (lift) | Ship the best model so far |
+| **M4** | **Sun 11:00, feature freeze** | GitHub Action runs green on a demo PR and posts the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved. | Shashwat (Action, Vonage, Aikido), Nurgul (ClickHouse) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the lift or results table. |
+| **M5** | Sun 12:30 | 2-minute video uploaded (script: PLAN.md section 11). README complete: pitch, architecture, setup, results, partner tech, API docs, hardware | Nurgul (README, narration), Shashwat (screen recording) | One continuous take, no editing |
+| **M6** | **Sun 13:30** | Submitted: form, video link, repo link, **test set**, **hardware**, Aikido screenshot, competition opt-in. Repo checked for secrets and `.env.example` complete. | Shashwat (form), Nurgul (repo check) | — |
 | — | Sun 14:00 | Hard deadline. Nothing counts after it. | — | — |
 | — | Sun 15:30 | Live demos (5-minute pitch if we're a finalist) | Both | — |
 
 **What can run in parallel**
-- Before M1: Shashwat writes seeds and starts training while Nurgul writes the test set. Neither waits for the other.
-- While training runs (M1 to M3): Nurgul builds the CLI, regex, redaction and eval script. Shashwat builds `detect.py` against the base model, then the OpenTofu demo and GitHub Action.
+- Before M1: Shashwat writes `job_description.json`, `config.yaml` and the 3 seeds and uploads the root Dataset, while Nurgul builds the test set. **The teacher rounds need the test set**, so the test set comes first (skill order: root Dataset → test set → teacher rounds → smoke → generate → train).
+- While training runs (M1 to M3): Nurgul builds the CLI, regex, redaction and eval script. Shashwat builds `detect.py` against the base model on `llama-server`, then the OpenTofu demo and GitHub Action. Start long jobs before breaks.
 - Overnight (M3 to M4): Shashwat does Vonage, Google Cloud and Aikido. Nurgul does ClickHouse and the README.
 
 **Rules.** Fake data only, no real secrets, nothing committed with keys.
