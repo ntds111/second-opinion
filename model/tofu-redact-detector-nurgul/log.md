@@ -9,9 +9,9 @@ Run sizes: test smoke 32 rows, test full 150 rows (7 runs, one per category), tr
 Scope: `raw-inputs/use-case.md` and `raw-inputs/labels.md` (shared contract, used as is) · Coverage table: § Log, step 2
 Laptop: Apple M1 Pro, 16 GB, 156 GB free disk
 
-Phase status: 0 done · 1 done (shared contract, `model/shared/`, agreed at M0) · 2 done (settings from the hackathon skill and PLAN.md section 5) · 3 in progress (test rows generated, not yet merged; see § Handoff) · 4 - · 5 -
+Phase status: 0 done · 1 done (shared contract, `model/shared/`, agreed at M0) · 2 done (settings from the hackathon skill and PLAN.md section 5) · 3 in progress (150 rows merged locally; **STOP for Nurgul's 18-row review**) · 4 - · 5 -
 Root Dataset: `1e345e6a-5deb-4ce7-8d2d-0994cab03418` (agreed job description = `model/shared/job_description.json`, commit 34b76a6)
-Test set: - · flagged rows: -
+Test set: 150 rows in `data/test-nurgul.jsonl` + `.meta.jsonl` (local, not uploaded or frozen) · flagged rows: `flagged-rows-nurgul.md` (5 hex-looking values for review)
 Target: teacher score (hackathon skill: no extra target models) · Teacher score: -, - · Noise: evaluation ±-, training not measured · Base student: -
 Production model: none
 Best model: - · Best Dataset: -
@@ -39,7 +39,7 @@ Best model: - · Best Dataset: -
 | D1e | Dataset (generate test) | `ad14211f-8758-4659-801f-cd007ecdab4e` | D0 | test run "people": category = that value only, target 18 | 0.07 | done: 21 rows, validator 21/25, 1 multi-line injection fails; downloaded to `synthetic-data-generation-test/full-people/output/new/` |
 | D1f | Dataset (generate test) | `c2329380-bab7-4d97-bb30-c86b1a897b6e` | D0 | test run "injection": category = that value only, target 18 | 0.07 | done: 21 rows, validator 21/24, 4 multi-line injections fail; downloaded to `synthetic-data-generation-test/full-injection/output/new/` |
 | D1g | Dataset (generate test) | `e5adf409-a5ef-42ce-b75b-d41937fa5c6d` | D0 | test run "none": category = that value only, target 25 | 0.09 | done: 31 rows, validator 31/36, only 17 empty answers (22 needed), 3 multi-line injections fail; downloaded to `synthetic-data-generation-test/full-none/output/new/` |
-| D1h | Dataset (generate test) | `98177ed7-ebc0-4f97-a5dc-cd3fcf4825f4` | D0 | test top-up "none-2": as D1g, target 14, `random_seed: 124`, for the 5 missing empty rows | 0.05 | JOB_SUCCESS, **not downloaded or checked yet** |
+| D1h | Dataset (generate test) | `98177ed7-ebc0-4f97-a5dc-cd3fcf4825f4` | D0 | test top-up "none-2": as D1g, target 14, `random_seed: 124`, for the 5 missing empty rows | 0.05 | done: 16 rows downloaded, 10 with `{"entities": []}`, 0 hard errors |
 
 ## Ledger
 
@@ -83,3 +83,12 @@ Best model: - · Best Dataset: -
 - `git push -u` can't write `.git/config` (sandbox), so push with `git push origin nurgul/model`.
 - Proposed shared-contract changes, none made, all waiting for Nurgul and Shashwat: (1) test size 75 → 150 in `config.v1.yaml` and `use-case.md`; (2) a rule for multi-line comment injections; (3) "nothing to list" chunks must hold look-alikes only.
 - GitHub push protection rejected the generated rows (fake but Slack-shaped tokens in `full-shaped/output/new/turn_by_turn_test.jsonl`). So `synthetic-data-generation-test/*/output/` is **not committed**: the files are on disk in this worktree, and `distil dataset download` gets them again free by id. `data/test-nurgul.jsonl` will hit the same block. Nurgul decides: mark them as false positives in GitHub (they're synthetic, hard rule 2), or keep the rows out of git.
+
+## Current status (2026-11-28, 22:15 CET, after the handoff was resumed)
+
+- Downloaded D1h (`98177ed7-…`) into `synthetic-data-generation-test/full-none-2/output/new/`; `tools/check_rows.py` found 16 rows, 10 with empty answers, 0 hard errors, 0 soft flags. It supplies the missing empty rows.
+- Wrote `synthetic-data-generation-test/merge_test_set.py` (fixed seed `20261128`) and produced `data/test-nurgul.jsonl` (150 rows) + `data/test-nurgul.meta.jsonl` (one `{"category": ...}` per row, same order). The script drops the system message, rows failing `check_rows.py` (11 hard errors across D1a–D1g: all multi-line comment injections), non-empty answers in the two "none" runs, and exact/near-duplicate inputs (none found at ratio > 0.92).
+- Final counts before trim → after trim: shaped 30 → 23, unshaped 37 → 30, in-sentence 28 → 22, hosts 28 → 23, people 20 → 15, injection 17 → 15, none 27 → 22. Total 150. Verification: `tools/check_rows.py ../../data/test-nurgul.jsonl --seed-file dataset-uploads/root/train.jsonl` → 150 rows, 0 system messages, 0 hard errors, 5 soft flags (hex-looking values labelled API_KEY_TOKEN, listed in `flagged-rows-nurgul.md`), 22 empty answers; 150 meta lines.
+- Coverage table: `coverage-nurgul.md` (category × guessed source, and entity types × category). Every category has 11–58 rows per source group overall; `plan/apply` is the largest source (58), `tfvars` the smallest (10) — noted as a known mix limitation, not changed after the fact.
+- **STOP:** `review-sample-nurgul.md` holds 18 rows (2–3 per category) for Nurgul to check before the test set is uploaded, frozen or used for teacher evaluations. Nothing has been uploaded since D0; no test-set Dataset id exists yet. `data/test-nurgul.jsonl`, `review-sample-nurgul.md` and `synthetic-data-generation-test/*/output/` are local only (push protection, see above) and must not be committed without Nurgul's decision.
+- Next after Nurgul approves: upload `dataset-uploads/test-set/` (config.v1 as `config.yaml`, unchanged `job_description.json`, 3 seeds, 150 test rows) → D_test; then two teacher evaluations on D_test and STOP to review wrong answers together (skill Phase 3 Step 5). Ask before any job over $5.
