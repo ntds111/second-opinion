@@ -1,0 +1,17 @@
+# Settings for eval/run_eval.py. Model IDs live here and nowhere else (AGENTS.md rule 6).
+
+[local]
+# llama-server ports on 127.0.0.1. Start the untrained base model and the trained student on these.
+base_port = 8080
+trained_port = 8081
+
+[gemini]
+# Checked 2026-11-28 with the gemini-docs MCP server (models.md, changelog 2026-11-10).
+model = "gemini-4-carbon"             # the strongest model: the "big cloud model" row
+fallback_model = "gemini-4-hydrogen"  # used when the main model is still overloaded (503) after retries
+max_output_tokens = 4096              # carbon reasons before it answers; a small cap truncates the JSON
+
+[type_map]
+# Renames the pattern finder's type names to the 6 model types before scoring, for example:
+# AWS_ACCESS_KEY = "API_KEY_TOKEN"
+# Any other type that isn't one of the 6 (EMAIL, IP_ADDRESS, ARN, ...) is counted but not scored.

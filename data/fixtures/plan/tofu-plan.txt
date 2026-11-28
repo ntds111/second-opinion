@@ -1,0 +1,45 @@
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+OpenTofu will perform the following actions:
+
+  # aws_db_instance.payments will be updated in-place
+  ~ resource "aws_db_instance" "payments" {
+        id                  = "db-FAKEDEMO4XK2Q7"
+      ~ instance_class      = "db.t4g.medium" -> "db.t4g.large"
+        password            = (sensitive value)
+        # (40 unchanged attributes hidden)
+    }
+
+  # aws_lambda_function.fx_rates will be updated in-place
+  ~ resource "aws_lambda_function" "fx_rates" {
+        id               = "fx-rates-sync"
+      ~ source_code_hash = "c3ab8ff13720e8ad9047dd39466b3c8974e592c2fa383d4a3960714caef0c4f2" -> (known after apply)
+        # (22 unchanged attributes hidden)
+
+      ~ environment {
+          ~ variables = {
+                "CACHE_HOST"         = "redis-fx-1.cache.globex.internal"
+              ~ "RATES_API_TOKEN"    = "rtk_demo_0b4e6d2a9c7f1e3b5a8d4c6e" -> "rtk_demo_7f3a9c2e5b8d1f4a6c0e9b2d"
+                "RATES_PROVIDER_URL" = "https://api.exchangerate.example.com/v1"
+            }
+        }
+    }
+
+  # kubernetes_config_map.ledger_api will be created
+  + resource "kubernetes_config_map" "ledger_api" {
+      + data = {
+          + "DATABASE_URL" = "postgres://ledger_svc:Fjord-Demo-2291@ledger-db-1.prod.globex.internal:5432/ledger"
+          + "LOG_LEVEL"    = "info"
+        }
+      + id   = (known after apply)
+
+      + metadata {
+          + name      = "ledger-api"
+          + namespace = "payments"
+        }
+    }
+
+Plan: 1 to add, 2 to change, 0 to destroy.
