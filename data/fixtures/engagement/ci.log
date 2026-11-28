@@ -1,0 +1,19 @@
+2026-11-27T16:02:11.4821930Z ##[group]Run actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+2026-11-27T16:02:11.4822516Z with:
+2026-11-27T16:02:11.4822891Z   repository: globex/payments-infra
+2026-11-27T16:02:11.4823297Z ##[endgroup]
+2026-11-27T16:02:13.0941872Z ##[group]Run git config --global url."https://x-access-token:ghp_FAKEdemo0DoNotUse9Lm2Pq7Rt4Vw8Yz1Ab3@github.com/".insteadOf "https://github.com/"
+2026-11-27T16:02:13.0950113Z ##[endgroup]
+2026-11-27T16:02:13.1102485Z ##[group]Run tofu init -input=false
+2026-11-27T16:02:15.3384920Z Initializing the backend...
+2026-11-27T16:02:15.9918274Z Initializing modules...
+2026-11-27T16:02:16.2287415Z Initializing provider plugins...
+2026-11-27T16:02:17.0021938Z - Installing hashicorp/aws v5.82.2...
+2026-11-27T16:02:19.5560317Z OpenTofu has been successfully initialized!
+2026-11-27T16:02:19.5561028Z ##[endgroup]
+2026-11-27T16:02:19.6012846Z ##[group]Run tofu plan -input=false -no-color
+2026-11-27T16:02:31.7710429Z Plan: 0 to add, 2 to change, 0 to destroy.
+2026-11-27T16:02:31.7790145Z ##[endgroup]
+2026-11-27T16:02:31.8001567Z ##[group]Run curl -sf -X POST https://deploy-hooks.ops.globex.internal/payments -H "X-Hook-Secret: hks_demo_51c8e2a7f04b9d36"
+2026-11-27T16:02:32.2241093Z ##[endgroup]
+2026-11-27T16:02:32.2260048Z Cleaning up orphan processes
