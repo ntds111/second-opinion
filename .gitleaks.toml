@@ -1,0 +1,17 @@
+# gitleaks config: the default rules, minus our synthetic test data.
+# These paths hold fake, realistically shaped secrets on purpose (PLAN.md section 6, "Scanner noise";
+# hard rule 2: no real secrets anywhere in the repo). Everything else is scanned with the default rules.
+title = "tofu-redact"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic training and test data with fake secrets (PLAN.md section 6)"
+paths = [
+  '''^data/''',
+  '''^model/shared/''',
+  '''^model/tofu-redact-detector-[^/]+/''',
+  '''^eval/fixtures/''',
+  '''^eval/errors\.md$''',
+]

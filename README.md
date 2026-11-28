@@ -78,6 +78,14 @@ Model training follows the distil labs skill in `.agents/skills/distil-hackathon
 
 <!-- Aikido report screenshot (docs/security/aikido-report.png), threat model, mitigations, how secrets are handled. -->
 
+**Fake secrets in our data, on purpose.** The training and test data hold synthetic, realistically shaped
+secrets, because detecting them is the product. No real secret or real person is anywhere in the repo. So
+that scanners show only real issues, [.gitleaks.toml](.gitleaks.toml) skips exactly these paths and scans
+everything else with gitleaks' default rules: `data/`, `model/shared/`, `model/tofu-redact-detector-*/`,
+`eval/fixtures/` and `eval/errors.md`.
+
+<!-- TODO (Aikido owner): ignore the same paths in Aikido, then say so here. -->
+
 ## What we learned
 
 <!-- Include what worked and what didn't in each of our two builds (PLAN.md section 0). -->
