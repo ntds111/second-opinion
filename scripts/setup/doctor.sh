@@ -6,7 +6,7 @@ ok() { printf '  \033[32mok\033[0m  %s\n' "$*"; }
 no() { printf '  \033[31m--\033[0m  %s\n' "$*"; }
 
 echo "Tools"
-for c in git gh node uv claude opencode just gitleaks trivy distil llama-server llama-quantize; do
+for c in git gh uv claude opencode just gitleaks trivy distil llama-server llama-quantize; do
   if command -v "$c" >/dev/null 2>&1; then ok "$c"; else no "$c"; fi
 done
 if [[ -x "$HOME/.safe-chain/bin/safe-chain" ]]; then ok "safe-chain"; else no "safe-chain"; fi

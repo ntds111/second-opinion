@@ -41,7 +41,10 @@ def call(method: str, url: str, body: dict | None = None) -> tuple[int, dict]:
 
 
 def explain(status: int, data: dict) -> str:
-    detail = data.get("title") or data.get("detail") or ""
+    detail = " ".join(str(x) for x in (data.get("title"), data.get("detail")) if x)
+    bad = [p.get("name") for p in data.get("invalid_parameters", []) if isinstance(p, dict)]
+    if bad:
+        detail += f" Invalid fields: {', '.join(n for n in bad if n)}."
     if status == 401:
         return f"401 unauthorized: check VONAGE_API_KEY / VONAGE_API_SECRET in .env. {detail}"
     if status == 429:
@@ -53,6 +56,9 @@ to = os.environ["VONAGE_VERIFY_TO"].strip().replace(" ", "")
 to = to[1:] if to.startswith("+") else to[2:] if to.startswith("00") else to
 if not to.isdigit():
     sys.exit("VONAGE_VERIFY_TO must be a phone number in E.164 form, e.g. 4915112345678")
+if to.startswith("0"):
+    sys.exit("VONAGE_VERIFY_TO starts with 0: replace the leading 0 with your country code "
+             "(Germany: 0151... becomes 49151...).")
 
 status, data = call("POST", API, {
     "brand": "tofu-redact",

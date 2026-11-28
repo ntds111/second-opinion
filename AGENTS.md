@@ -69,6 +69,6 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
 | `docs/templates/PROJECT_README.md` | template for the final README (M5) |
 | `model/` | distil labs: `tools/` (merge, score_local), `shared/` (contract), one project dir per person |
 | `src/`, `tests/`, `eval/`, `data/`, `infra/` | the app, created by the agents (PLAN.md section 8) |
-| `scripts/`, `mcp/`, `justfile` | tooling |
+| `scripts/`, `justfile`, `.mcp.json`, `opencode.json` | tooling and agent configs (edit the two JSON files by hand) |
 
 Commands: `just setup` (once per clone), `just doctor` (tools and keys, never prints values), `just scan` (gitleaks + trivy), `just notify "msg"` (team Discord), `just opencode`. App commands (`uv run pytest`, `uv run tofu-redact …`) once agent B has scaffolded the project.

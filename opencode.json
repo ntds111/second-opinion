@@ -7,20 +7,6 @@
       "type": "remote",
       "url": "https://gemini-api-docs-mcp.dev",
       "enabled": true
-    },
-    "aikido": {
-      "type": "local",
-      "command": [
-        "bash",
-        "-c",
-        "exec \"$(git rev-parse --show-toplevel)/scripts/mcp/with-env.sh\" \"$@\"",
-        "mcp-aikido",
-        "--require=AIKIDO_API_KEY",
-        "npx",
-        "-y",
-        "@aikidosec/mcp@1.0.35"
-      ],
-      "enabled": false
     }
   }
 }

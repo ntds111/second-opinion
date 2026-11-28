@@ -9,7 +9,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [[ -z "${_NOTIFY_ENV_LOADED:-}" ]]; then
-  _NOTIFY_ENV_LOADED=1 exec bash "$root/scripts/mcp/with-env.sh" bash "$0" "$@"
+  _NOTIFY_ENV_LOADED=1 exec bash "$root/scripts/with-env.sh" bash "$0" "$@"
 fi
 
 if [[ -z "${DISCORD_WEBHOOK_URL:-}" ]]; then
