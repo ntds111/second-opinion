@@ -29,6 +29,7 @@ secrets on the consultant's laptop, right in the folder their AI coding agent is
 ## Setup (contributors)
 
 ```bash
+bash scripts/setup/install-tools-macos.sh   # Apple silicon: just + llama.cpp, prebuilt and checksum-verified
 just setup                 # once per clone
 cp .env.example .env       # fill in keys; never commit .env
 just doctor                # shows which tools and keys are set, never prints values
