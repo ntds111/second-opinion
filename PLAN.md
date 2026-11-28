@@ -602,7 +602,9 @@ step 4 (30 s), step 5 (25 s), step 6 (25 s).
 
 ## 12. Conventions for Claude Code
 
-- Python 3.11+, `uv` for env, `ruff` for lint/format, `pytest` for tests, type hints everywhere.
+- **Python 3.12**, pinned in `.python-version` (the Mac's default `python3` is 3.15, which chDB doesn't
+  support yet; the distil labs local steps were tested on 3.12). `uv` for env, `ruff` for lint/format,
+  `pytest` for tests, type hints everywhere.
 - Small functions. Allowed dependencies: `httpx`, `cryptography`, `chdb`/`clickhouse-connect`, `pydantic`,
   and `google-genai` (only in `eval/` and seed drafting; Gemini code follows AGENTS.md rule 6).
   Ask before adding any other dependency (e.g. a Vonage SDK; plain `httpx` also works for Vonage Verify).

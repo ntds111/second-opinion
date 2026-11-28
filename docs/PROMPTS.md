@@ -55,7 +55,8 @@ each milestone with `just notify "..."`.
 I am <name>. Read AGENTS.md and PLAN.md (sections 0, 3, 4, 8, 12). You are agent B: build the
 tofu-redact core pipeline on branch <name>/pipeline. You own pyproject.toml, uv.lock,
 src/tofu_redact/ (all except detect.py) and tests/. Never touch <other>/ branches.
-- uv project, ruff and pytest. Only the dependencies PLAN.md section 12 allows.
+- uv project on Python 3.12: `.python-version` = 3.12 and `requires-python = ">=3.12,<3.13"`
+  (chDB has no build for 3.15). ruff and pytest. Only the dependencies PLAN.md section 12 allows.
 - chunker.py: per file, chunks of about 40 lines / 1,500 chars, keeping file and line numbers.
 - regex_rules.py: high-precision secret patterns, .tfstate sensitive attributes, hidden Unicode
   (flag and strip). Betterleaks as an optional external binary.
