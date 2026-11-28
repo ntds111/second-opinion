@@ -35,8 +35,9 @@ Project directory: model/tofu-redact-detector-<name>/, with log.md as the run lo
 contract in model/shared/ and data/labels.md as it is; propose changes, never make them.
 Tonight, in this order, stopping where it says STOP:
 1. Upload the root Dataset from model/shared/ to my account.
-2. Phase 3 make-rows: 75 test rows. STOP: we merge both halves into data/test.jsonl.
-3. Teacher evaluation on data/test.jsonl. STOP: we review the teacher's wrong answers together.
+2. Phase 3 make-rows: my own test set of 150 rows (no merge), saved as data/test-<name>.jsonl with
+   data/test-<name>.meta.jsonl (each row's category, same line order). STOP: we review 15 to 20 rows.
+3. Teacher evaluation on my test set. STOP: we review the teacher's wrong answers together.
 4. After the freeze: my own generation instructions, mutators and validator (PLAN.md section 6).
    Smoke 128 rows and show me 10. Price with --dry-run. Generate 1,500 rows.
    Train Qwen3.5-4B and Qwen3.5-2B at once.
@@ -79,17 +80,18 @@ Wi-Fi off. Then open a PR into <name>/main, report the commands you ran, and pos
 I am <name>. Read AGENTS.md and PLAN.md (sections 0, 3, 5, 7, 11). You are agent C: build the
 detector client, the eval and the demo fixtures on branch <name>/eval. You own
 src/tofu_redact/detect.py, eval/ (except lift-*.md) and data/fixtures/. You never write or edit
-training data, seeds or data/test.jsonl. Never touch <other>/ branches.
+training data, seeds or any test set (data/test*.jsonl). Never touch <other>/ branches.
 - detect.py: detect(chunk: str) -> list[dict], each {"text": str, "type": str}. It calls the
   OpenAI-compatible API of llama-server on 127.0.0.1:8080 (httpx), always sending the frozen
   system prompt from model/shared/job_description.json, temperature 0, thinking off, output
   capped. Validate with pydantic, retry once on bad JSON, then return [] and log it (the regex
   results still stand). Drop any entity whose text is not an exact substring of the chunk or
   whose type is not one of the 6 in data/labels.md. Only 127.0.0.1.
-- eval/run_eval.py: scores detectors on data/test.jsonl (until it is frozen, use 5 fake rows in
-  eval/fixtures/). Rows: regex only, Betterleaks only, base model, trained model, hybrid, Gemini
+- eval/run_eval.py: scores detectors on a test set file given as an argument (data/test-<name>.jsonl,
+  data/test-<other>.jsonl, later the submitted data/test.jsonl), with its .meta.jsonl next to it. Until a
+  test set exists, use 5 fake rows in eval/fixtures/. Rows: regex only, Betterleaks only, base model, trained model, hybrid, Gemini
   (google-genai, model ID in eval/config, marked "not offline"). Writes eval/results.md, .csv and
-  eval/errors.md, per type and per category (data/test.meta.jsonl). Use the matching rule in
+  eval/errors.md, per type and per category (from the .meta.jsonl). Use the matching rule in
   PLAN.md section 7.
 - data/fixtures/engagement/: the demo folder from PLAN.md section 11, all fake, obviously fake
   secrets.
