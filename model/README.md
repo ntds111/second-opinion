@@ -16,6 +16,8 @@ We don't copy their other files. Their 9 example Datasets are format references 
 
 ## Running the model locally
 
+Install llama.cpp with `bash scripts/setup/install-tools-macos.sh` (prebuilt release `b11669`, checksum-verified) instead of `brew install llama.cpp`: on macOS 14 Homebrew compiles from source for hours.
+
 Follow the skill's section "Run it on the laptop, fast", with two changes:
 
 - Run the commands from `model/`, not from the repo root. The downloads, the merged model, the GGUF files, `llama.cpp-src/` and the model `.venv` (torch etc.) then stay here, separate from the app's environment. All of them are gitignored.
