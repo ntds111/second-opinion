@@ -191,6 +191,59 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 - **30%:** creativity
 - **Bonus:** vibes
 
+#### Organizer briefing (on site, Sat 28 Nov). Where it differs from the brief above, this wins.
+
+**Hard rules**
+1. **Start from the official repo** `github.com/distil-labs/hackathon` (also at distillabs.ai/hackathon). Claude Code loads its `hackathon.md` automatically: say "Let's start." On Codex or Cursor, say "Read hackathon.md and follow it."
+2. **Use the `hackathon.md` flow, not `onboarding.md`.** It has pre-tuned settings (32 parallel jobs, slow checks skipped) and is timed for 4–6 iterations in 1.5 days.
+3. **Data is optional.** Describe the use case and give 3 examples. The agent builds the test set, generates synthetic rows and trains 2 model sizes at once.
+4. **Teacher: GLM 5.3** (fastest). Anthropic models can't be distilled for licensing reasons, so teachers are open models (GLM, Kimi).
+5. **Train only on the distil labs platform.** No own GPUs or clusters.
+6. **Budget: $200** ($50 at signup plus a $150 hackathon top-up). Ask the organizers for more. A run that runs out of credits mid-way still finishes.
+7. **The final model runs offline on our own device** (laptop or smaller), using the included `merge.py`, `agent_loop.py` and `score_local.py`. Cloud inference is only for prototyping.
+8. **Student ≤ 4B parameters.** State the hardware in the submission.
+9. **Submit the test set.** Lift is measured on it against the base model.
+10. **Build a real application**, not just a model.
+11. **Keep thinking consistent.** Thinking at inference requires training teacher and student with thinking on.
+
+**Judging (replaces the list above)**
+- **Lift, 40%:** fine-tuned model vs base model on our submitted test set.
+- **Usefulness, 30%:** a real-world application.
+- **Creativity, 30%:** how unusual the idea is.
+- Smaller hardware scores higher; phones and watches are allowed. Comparing against a model trained on another platform is welcome.
+
+**How the platform works**
+- The core is synthetic data generation: a big teacher generates training data and a small student is fine-tuned on it. No real dataset is needed.
+- Text-to-text only. It can train on images we supply but doesn't generate them. No audio, STT or TTS.
+- No UI. Driven from Claude or Codex through a CLI and skills.
+- **Inputs:** a use case, optional train/test data (the agent splits it), a job description (our system prompt), and a config (teacher, student, number of LLM calls, learning rate, epochs). A smoke-test command generates a few examples for the agent to review before the full run.
+- **Mutators** create variety: lists of variations combined as a Cartesian product. They start from the real data distribution and are adjusted based on the student's errors.
+- **Validators** clean and filter the data; most generated data gets thrown out. Clean data is why students often beat the teacher.
+- **Improve the model by changing the data mix, not by training longer.**
+
+**Real data**
+- Raw real data (e.g. logs) is noisy: use it as a seed, not as training data.
+- A hand-cleaned dataset can be uploaded and trained on directly.
+- The JSON can be downloaded at every step, edited (add real examples or pseudo-labels) and uploaded again.
+
+**Eval loop**
+- The platform shows base, student and teacher side by side, with logs of the edge cases where the student fails.
+- Fix the job description or the data mix, then retrain.
+- A custom LLM-as-judge is possible. For chatbots it checks trajectory and tool calls, not thinking tokens.
+
+**Thinking and quantization**
+- A low thinking budget (e.g. ~100 tokens) can be trained to keep latency down. RL with rollouts arrives next week (not for us).
+- Training is full precision, and the download is not quantized. The skill helps quantize locally. Expect some accuracy loss, so **measure the quantized model on our own device**.
+
+**Strategy (organizer advice)**
+1. Pick a narrow task where small base models fail. That's where lift comes from.
+2. Generate data once, then sweep in parallel (parallel jobs are unlimited): sizes (4B / 2B / 0.8B / 0.6B), epochs (2 vs 4), data mixes, mutators.
+3. Start at 4B. If it can't do the task, drop the idea; if it can, step down in size.
+4. Read the eval logs, fix edge cases, retrain.
+5. Quantize the best model and check accuracy on our own device.
+
+**Logistics:** organizers take one-on-one questions today until 18:00 and all day tomorrow (e.g. when mutators copy the teacher's blind spots). Use the **guest Wi-Fi**; it works better than the participant network.
+
 ### 6. F13
 - **Prize:** €2,500 · **Channel:** `#f13`
 - No brief has been published yet. Ask in `#f13`.
@@ -352,6 +405,8 @@ Considered and dropped: Cortea (financial fraud audit, no general API, would jus
 - [ ] Google Cloud is now listed as a tool alongside Gemini (told to us on site, Sat 28 Nov). Do Gemini and Google Cloud count as **two** partners or one? How do we get credits?
 - [ ] Ask in `#qontext` whether teams outside the Qontext track can use its API or MCP.
 - [ ] Ask in `#f13` what F13 provides.
+- [ ] **Deadline conflict:** the distil labs briefing (Sat 28 Nov) gave "about Sun 19:30" from the on-screen countdown; the main hackathon deadline is Sun 14:00. Confirm with the organizers. Until then, plan for **14:00**.
+- [ ] distil labs says "start from the official repo `distil-labs/hackathon`". Is it fine to run its `hackathon.md` flow in a separate clone and keep our app in this repo?
 
 ---
 

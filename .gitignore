@@ -1,0 +1,22 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Environment / secrets
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Local model files (see model/README.md): downloads, merged weights, GGUF, llama.cpp source
+my-model/
+my-model-merged/
+*.gguf
+llama.cpp-src/
