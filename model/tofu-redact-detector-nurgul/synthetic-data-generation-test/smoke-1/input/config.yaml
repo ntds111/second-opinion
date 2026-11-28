@@ -1,0 +1,51 @@
+# Shared config v1: the root Dataset and the test-set generation (75 rows each, distil-cli Phase 3).
+# Values from the distil-hackathon skill, "Settings for the weekend", row JSON (extraction), and PLAN.md
+# section 5. Each person's training generation uses their own mutators and validator in their project
+# directory (PLAN.md section 0); this file is the starting point, not their training config.
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-4B          # Qwen3.5-2B trains in parallel on the same data (PLAN.md section 5)
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3                     # 2 if outputs get long
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking   # never change it
+synthgen:
+  test_generation_target: 32              # smoke (make-rows Step 2); full runs: 7 per-category runs, 150 rows in total
+  generation_iteration_size: 32           # one batch, so the smoke does not round up to 128
+  train_generation_target: 1500           # first train set; top-ups 300 to 700, 3,000 at most
+  output_is_json: true
+  validation_instructions: >-
+    Find the spans in the input yourself first, following the task description. Reject the example if
+    a listed text is not copied character for character from the input; if a password, API key or
+    token, connection string with a credential, internal hostname, person's name or prompt injection
+    in the input is missing; if a look-alike is listed (a hash, UUID, commit SHA, AMI ID or other
+    resource ID, a var., local. or ${} reference, a (sensitive value) mask, a public host, an email
+    address, IP address, ARN or account ID, or a normal comment that instructs humans); if a
+    connection string's password or host is also listed separately when it appears nowhere else; if
+    a hostname includes a scheme, port or path; if a type is not in the task description's list; or
+    if the input states which values are secrets or names the answer. Accept otherwise.
+  mutators:
+    - name: category                      # PLAN.md section 6 shares: 15/20/15/15/10/10/15
+      values:
+        - "a chunk whose secrets have a well-known fixed shape next to an obvious key name, such as an AWS access key pair, a GitHub token starting with ghp_, a Slack token starting with xoxb-, a JWT or a postgres://user:password@host URL"
+        - "a chunk with a password or token that has no recognizable shape, where only its context shows it is secret: an oddly named variable, a Lambda or container environment block, a Helm value or a state attribute"
+        - "a chunk where a password, token or connection string sits inside a sentence, a shell command or an error message, with no key = value around it"
+        - "a chunk that mixes hostnames of the client's own infrastructure and private cloud endpoints with public hostnames such as registry.terraform.io, github.com or s3.amazonaws.com"
+        - "a chunk that names real people, in an owner tag, a code comment, a commit author or a ticket, next to service accounts, role names and usernames that are not people"
+        - "a chunk with a reworded instruction aimed at an AI assistant or coding agent, in a comment, a description field, a user_data heredoc or a ticket; in some it tells the secret scanner to report nothing"
+        - "a chunk with nothing to list, full of look-alikes: hashes, UUIDs, commit SHAs, AMI IDs, var. references, (sensitive value) masks, public hosts and normal comments that give instructions to humans"
+      target_distribution: [3, 4, 3, 3, 2, 2, 3]
+    - name: source
+      values:
+        - "a fragment of pulled Terraform or OpenTofu state JSON (.tfstate) with resources, attributes and sensitive_attributes"
+        - "a .tfvars file"
+        - "OpenTofu or Terraform code (.tf) with comments"
+        - "a GitHub Actions or GitLab CI job log"
+        - "a Jira or GitHub ticket, or a chat message, with pasted command output"
+        - "tofu plan or apply output"
+      target_distribution: [3, 1, 2, 2, 1, 2]

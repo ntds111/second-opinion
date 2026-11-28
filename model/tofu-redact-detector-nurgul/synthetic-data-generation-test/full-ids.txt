@@ -1,0 +1,8 @@
+shaped 3a4227e7-7ffe-4a59-b6d4-77b2492558f6
+unshaped 8962cd70-6ade-4ec7-b22c-7ffb8ed33474
+in-sentence b5e2b2a7-f804-4a5e-a118-186ab6266035
+hosts c2a0adc6-a67b-49a4-ac03-f3c99db734e8
+people ad14211f-8758-4659-801f-cd007ecdab4e
+injection c2329380-bab7-4d97-bb30-c86b1a897b6e
+none e5adf409-a5ef-42ce-b75b-d41937fa5c6d
+none-2 98177ed7-ebc0-4f97-a5dc-cd3fcf4825f4

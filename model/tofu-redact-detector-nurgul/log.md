@@ -3,13 +3,13 @@
 Entry: C (a task, no data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, `output_is_json: true`   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: same (hackathon allows only GLM 5.3)   ·   Student(s): Qwen3.5-4B, Qwen3.5-2B
 Metric: llm-as-a-judge (entity F1 rubric)   ·   Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: $200 (PLAN.md section 0), 4–6 iterations   ·   Spent: $0.00
+Budget: $200 (PLAN.md section 0), 4–6 iterations   ·   Spent: $0.78 (dry-run prices; balance still shows $200.00)
 Review thresholds: smokes read by the agent (blind review skipped, hackathon skill); test-set sample 18 rows reviewed with Nurgul
 Run sizes: test smoke 32 rows, test full 150 rows (7 runs, one per category), train smoke 128 rows, first train set 1,500 rows, top-ups 300–700, 3,000 at most
 Scope: `raw-inputs/use-case.md` and `raw-inputs/labels.md` (shared contract, used as is) · Coverage table: § Log, step 2
 Laptop: Apple M1 Pro, 16 GB, 156 GB free disk
 
-Phase status: 0 done · 1 done (shared contract, `model/shared/`, agreed at M0) · 2 done (settings from the hackathon skill and PLAN.md section 5) · 3 in progress · 4 - · 5 -
+Phase status: 0 done · 1 done (shared contract, `model/shared/`, agreed at M0) · 2 done (settings from the hackathon skill and PLAN.md section 5) · 3 in progress (test rows generated, not yet merged; see § Handoff) · 4 - · 5 -
 Root Dataset: `1e345e6a-5deb-4ce7-8d2d-0994cab03418` (agreed job description = `model/shared/job_description.json`, commit 34b76a6)
 Test set: - · flagged rows: -
 Target: teacher score (hackathon skill: no extra target models) · Teacher score: -, - · Noise: evaluation ±-, training not measured · Base student: -
@@ -31,6 +31,15 @@ Best model: - · Best Dataset: -
 | # | Entity | Id | Parent | What it is | Cost $ | Status |
 |---|---|---|---|---|---|---|
 | D0 | Dataset (upload) | `1e345e6a-5deb-4ce7-8d2d-0994cab03418` | none | root: `model/shared/` unchanged (config.v1, job description, 3 seed rows); train 3, test 0, traces 0 | 0 | done |
+| S1 | Dataset (generate test, smoke) | `ab28899b-43a0-4ed2-9262-d5fdaa8c92fb` | D0 | test smoke, config.v1 settings, 32 asked, 35 kept by the validator (35/44) | 0.11 | done: 34/35 pass checks |
+| D1a | Dataset (generate test) | `3a4227e7-7ffe-4a59-b6d4-77b2492558f6` | D0 | test run "shaped": category = that value only, target 26 | 0.09 | done: 31 rows, validator 31/36, 1 multi-line injection row fails the substring check; downloaded to `synthetic-data-generation-test/full-shaped/output/new/` |
+| D1b | Dataset (generate test) | `8962cd70-6ade-4ec7-b22c-7ffb8ed33474` | D0 | test run "unshaped": category = that value only, target 33 | 0.12 | done: 38 rows, validator 38/52, 1 multi-line injection fails; 5 hex values labelled API_KEY_TOKEN (review); downloaded to `synthetic-data-generation-test/full-unshaped/output/new/` |
+| D1c | Dataset (generate test) | `b5e2b2a7-f804-4a5e-a118-186ab6266035` | D0 | test run "in-sentence": category = that value only, target 25 | 0.09 | done: 28 rows, validator 28/32, 0 hard errors; downloaded to `synthetic-data-generation-test/full-in-sentence/output/new/` |
+| D1d | Dataset (generate test) | `c2a0adc6-a67b-49a4-ac03-f3c99db734e8` | D0 | test run "hosts": category = that value only, target 26 | 0.09 | done: 29 rows, validator 29/32, 1 multi-line injection fails; downloaded to `synthetic-data-generation-test/full-hosts/output/new/` |
+| D1e | Dataset (generate test) | `ad14211f-8758-4659-801f-cd007ecdab4e` | D0 | test run "people": category = that value only, target 18 | 0.07 | done: 21 rows, validator 21/25, 1 multi-line injection fails; downloaded to `synthetic-data-generation-test/full-people/output/new/` |
+| D1f | Dataset (generate test) | `c2329380-bab7-4d97-bb30-c86b1a897b6e` | D0 | test run "injection": category = that value only, target 18 | 0.07 | done: 21 rows, validator 21/24, 4 multi-line injections fail; downloaded to `synthetic-data-generation-test/full-injection/output/new/` |
+| D1g | Dataset (generate test) | `e5adf409-a5ef-42ce-b75b-d41937fa5c6d` | D0 | test run "none": category = that value only, target 25 | 0.09 | done: 31 rows, validator 31/36, only 17 empty answers (22 needed), 3 multi-line injections fail; downloaded to `synthetic-data-generation-test/full-none/output/new/` |
+| D1h | Dataset (generate test) | `98177ed7-ebc0-4f97-a5dc-cd3fcf4825f4` | D0 | test top-up "none-2": as D1g, target 14, `random_seed: 124`, for the 5 missing empty rows | 0.05 | JOB_SUCCESS, **not downloaded or checked yet** |
 
 ## Ledger
 
@@ -45,3 +54,31 @@ Best model: - · Best Dataset: -
 - 2026-11-28: Blocked: `distil billing balance` returns `Unauthorized` inside the sandbox (it can't read `~/.config/distillabs`). Waiting for Nurgul.
 - 2026-11-28: Nurgul allowed reads of `~/.config/distillabs`. Balance: $200.00.
 - 2026-11-28: Phase 0 done. Uploaded the root Dataset D0 `1e345e6a-5deb-4ce7-8d2d-0994cab03418` (free). The download and `download-metadata` are byte-identical to the uploaded files: train 3, test 0, traces 0. Entry C: 3 seed rows, 0 labelled test rows, 0 traces.
+- 2026-11-28: Test smoke S1 (`ab28899b-43a0-4ed2-9262-d5fdaa8c92fb`, $0.11): 35 rows, 34 pass `tools/check_rows.py`. One two-line `#` comment injection has a text that is not a substring of its input. Judgement calls for the review: webhook hosts on vendor or client domains, ECR hostnames with an account ID, oddly named hex values as API_KEY_TOKEN. Verdict: pass (details in `synthetic-data-generation-test/smoke-1/run.md`). `jq` is not installed, so `poll.sh` parses JSON with python3.
+- 2026-11-28: Submitted the 7 per-category test runs D1a–D1g on D0 ($0.62 in total, dry-run prices). Targets = planned rows + 3 buffer, `generation_iteration_size: 16`.
+- 2026-11-28: Proposed shared-contract change (not made): `data/labels.md` and `task_description` don't say how to list a PROMPT_INJECTION spread over several comment lines. Today's rule ("first word to last, without the comment marker") can't be an exact substring then. Option: one span from the first word to the last, including the line breaks and inner comment markers, copied exactly. Until then, such rows are dropped from the test set (a known gap).
+- 2026-11-28: D1a–D1g finished (rows per run in § Lineage). `tools/check_rows.py` hard errors: 11 rows in total, all the same cause: a `#` comment injection spread over 2 lines, whose answer joins the lines and drops the inner `# `, so it isn't a substring of the input. Confirmed by reading `full-injection` row 18 and `full-none` row 30. Soft flags for the review: hex-looking values labelled API_KEY_TOKEN (8 rows); Slack webhook URLs labelled API_KEY_TOKEN in one row and CONNECTION_STRING in two (type inconsistency).
+- 2026-11-28: Finding: in D1g ("none") only 17 of 31 rows have an empty answer. The shared `synthetic_data_generation_instructions` say "Besides the focus a chunk is written for, it can hold other findings and look-alikes", and that overrides the mutator value "a chunk with nothing to list". Proposed shared-contract change (not made): say that a chunk written for "nothing to list" holds look-alikes only. Submitted the top-up D1h ($0.05) for the 5 missing empty rows.
+- 2026-11-28: Bug: `poll.sh` fails with `distil: command not found`, because `bash poll.sh` starts a shell without `~/.local/bin` on PATH. That is why it printed "no status read". Fix: add `export PATH="$HOME/.local/bin:$PATH"` at the top of `poll.sh`, or call `~/.local/bin/distil`. Not fixed (handoff).
+- 2026-11-28: **Handoff.** Nurgul: Claude credits are running out, so a Gemini agent takes over this folder. Work stopped here; everything is committed as WIP.
+
+## Handoff (2026-11-28, from the Claude agent to the next agent)
+
+**Done:** step 1 (root Dataset D0, verified). Step 2: smoke S1 and 8 test-generation runs (D1a–D1h) all `JOB_SUCCESS`. D1a–D1g downloaded into `synthetic-data-generation-test/full-<category>/output/new/` and checked with `tools/check_rows.py`.
+
+**Next, step 2 (finish the test set):**
+1. Download D1h into `synthetic-data-generation-test/full-none-2/output/new/` (`distil dataset download -d … 98177ed7-ebc0-4f97-a5dc-cd3fcf4825f4`) and its log; run `tools/check_rows.py` on it.
+2. Write a merge script in `synthetic-data-generation-test/` (keep it, log counts before and after). For each category: take its run's rows (for "none", the rows with `{"entities": []}` from D1g + D1h). Drop the system message (rows must be `[user, assistant]`, or `score_local.py` breaks), drop the rows that fail `check_rows.py`, drop exact or near-duplicate inputs across runs, then trim with a fixed seed to 23 shaped / 30 unshaped / 22 in-sentence / 23 hosts / 15 people / 15 injection / 22 none = 150. Keep the per-row category.
+3. Write `data/test-nurgul.jsonl` (150 rows) and `data/test-nurgul.meta.jsonl` (`{"category": "<slug>"}`, same line order). Upload `dataset-uploads/test-set/` (config.v1 as `config.yaml`, `job_description.json`, the 3 seed rows as `train.jsonl`, the 150 rows as `test.jsonl`) → D_test. Record it in the lineage.
+4. Write the coverage table (types × category × source) into this log.
+5. **STOP:** show Nurgul 18 rows (2–3 per category) with the flags above.
+
+**Then:** step 3 (two teacher evaluations at once on D_test, then STOP to review the wrong answers), step 4 (own generation prompt, mutators and validator; smoke 128 and show 10; dry-run; 1,500 rows; train Qwen3.5-4B and Qwen3.5-2B; ask Nurgul before any job over $5), step 5 (`eval/lift-nurgul.md` and the laptop dry run). Full plan: `~/.claude/plans/before-you-change-anything-composed-possum.md`, summarized in the Log above.
+
+**Blockers and environment notes:**
+- `just notify` can't read `.env` in the Claude sandbox, so no Discord posts were made. Milestone to post: "nurgul/model: root Dataset D0 up; 7+1 test-generation runs done, merge to 150 rows next".
+- `llama-quantize` (`~/.local/opt/llama-b11669/`) is read-blocked in the Claude sandbox; run it outside, or allow the path.
+- `merge.py` needs `HF_HOME` inside `model/` (e.g. `model/my-model/.hf-cache`), because `~/.cache/huggingface` isn't writable in the sandbox.
+- `jq` isn't installed; parse `--output json` with python3.
+- `git push -u` can't write `.git/config` (sandbox), so push with `git push origin nurgul/model`.
+- Proposed shared-contract changes, none made, all waiting for Nurgul and Shashwat: (1) test size 75 → 150 in `config.v1.yaml` and `use-case.md`; (2) a rule for multi-line comment injections; (3) "nothing to list" chunks must hold look-alikes only.
