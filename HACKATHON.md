@@ -271,15 +271,18 @@ Two people. Neither has trained or evaluated an LLM before, and both want to lea
 
 > A two-minute read for the team. The full plan is in [PLAN.md](PLAN.md).
 
-**Problem.** When infrastructure changes run in CI (`tofu plan`, `tofu apply`), the output often contains passwords, API keys, database URLs and internal server names. That output gets pasted into PR comments, Slack and AI tools, which is a leak.
+**Problem.** Every infrastructure migration starts with `terraform state pull`. That one command puts the client's plaintext secrets on the consultant's laptop (state stores even `sensitive` values in plaintext), next to tfvars, CI logs and tickets with pasted plan output, right in the folder their AI coding agent reads. Files from outside can also hide prompt injections aimed at that agent (an emerging risk, not yet seen exploited in Terraform). The same leak happens in CI, when plan output gets pasted into PR comments and Slack.
 
-**Why existing tools aren't enough.** Regex tools like tfmask and Betterleaks catch secrets with a fixed shape (`AKIA...` keys, `password = ...`). They miss secrets that only context reveals: a password inside an error message, an internal hostname, a password with an unusual variable name. They also wrongly mask harmless look-alikes like hashes and IDs.
+**Why existing tools aren't enough.** Regex tools like tfmask and Betterleaks catch secrets with a fixed shape (`AKIA...` keys, `password = ...`). They miss secrets that only context reveals: a password inside an error message, an internal hostname, a password with an unusual variable name. They can't spot a reworded instruction to an AI agent. They also wrongly mask harmless look-alikes like hashes and IDs.
 
-**Our solution.** A step in the CI pipeline that redacts this output **offline**, before anyone sees it.
-1. Regex and Betterleaks catch the obvious secrets.
-2. Our small AI model (~1B, trained with distil labs, running locally) catches the context-dependent ones.
-3. Every finding is replaced with a placeholder like `[PASSWORD_1]`. Only the clean version is posted.
-4. Stats go to a local ClickHouse. Revealing an original value needs a Vonage phone code.
+**Our solution.** `tofu-redact scan ./engagement/`, run **offline** after the state pull and before the AI agent opens the folder. The agent only gets the redacted copy.
+1. Regex, Betterleaks, the state's sensitive attributes and a hidden-Unicode check catch the obvious secrets.
+2. Our small AI model (~1B, trained with distil labs, running locally) catches the context-dependent ones and reworded prompt injections.
+3. Secrets become placeholders like `[PASSWORD_1]`, internal hosts become stable pseudonyms like `db-host-1`, injections are masked.
+4. The map of originals stays local and encrypted. Revealing a value needs a Vonage phone code. Stats go to a local ClickHouse.
+5. The same tool runs in CI on plan output before it's posted to a PR (GitHub Action).
+
+Demo: "Consultant, day 1 of a migration", in PLAN.md section 11.
 
 **How we win.** A results table on 50 unseen examples comparing regex alone, the untrained model, our trained model, regex plus model, and a big cloud model (Gemini). The goal: regex plus model leaks clearly less, with few false alarms, and our small offline model holds up against Gemini.
 
@@ -319,7 +322,7 @@ Considered and dropped: Cortea (financial fraud audit, no general API, would jus
 |---|---|---|---|---|
 | **M0** | Sat, right away | `data/labels.md` (labels and output format) agreed by both | Both | — |
 | **M1** | Sat 13:00 | Training run 1 started (run ID in `data/README.md`), **and** `data/test/test.jsonl` committed and locked | Shashwat, Nurgul | Start training with 20 seeds, add more in run 2 |
-| **M2** | Sat 17:00 | `tofu plan \| tofu-redact` works end to end with Wi-Fi off, using the **base** model. First rows in `eval/results.md`: regex only, Betterleaks only, base model | Nurgul (CLI, eval), Shashwat (`detect.py`, Ollama) | Regex only end to end; the model step comes later |
+| **M2** | Sat 17:00 | `tofu-redact scan` on the demo engagement folder (and `tofu plan \| tofu-redact`) works end to end with Wi-Fi off, using the **base** model. First rows in `eval/results.md`: regex only, Betterleaks only, base model | Nurgul (CLI, eval), Shashwat (`detect.py`, Ollama) | Regex only end to end; the model step comes later |
 | **M3** | Sat 23:00 | Trained model swapped in. `eval/results.md` has all columns (regex, Betterleaks, base, trained, regex + trained, Gemini) plus `eval/errors.md` | Nurgul (eval), Shashwat (model) | Results with run 1 only; skip run 2 |
 | **M4** | **Sun 11:00, feature freeze** | GitHub Action runs green on a demo PR and posts the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved. | Shashwat (Action, Vonage, Aikido), Nurgul (ClickHouse) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the results table. |
 | **M5** | Sun 12:30 | 2-minute video uploaded (script: PLAN.md section 11). README complete: pitch, architecture, setup, results, partner tech, API docs | Nurgul (README, narration), Shashwat (screen recording) | One continuous take, no editing |
