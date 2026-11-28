@@ -34,7 +34,7 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
    - Current IDs as of 2026-11-26 (verify before hardcoding):
      - Gemini: `gemini-4-hydrogen` (fast default, free tier), `gemini-4-carbon` (strongest), `gemini-3.8-flash` (cheap)
      - Claude: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`
-   - When writing Gemini code, use the `gemini-api-dev` / `gemini-live-api-dev` skills, and keep model names in one config file.
+   - When writing Gemini code, check current docs with the `gemini-docs` MCP server (in `.mcp.json` and `opencode.json`), and keep model names in one config file.
    - Handle errors in the product:
      - **503** (model overloaded): retry with backoff, then fall back to another model.
      - **429** (spend cap or rate limit): surface it clearly; a human raises the cap.
@@ -69,6 +69,6 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
 | `docs/templates/PROJECT_README.md` | template for the final README (M5) |
 | `model/` | distil labs: `tools/` (merge, score_local), `shared/` (contract), one project dir per person |
 | `src/`, `tests/`, `eval/`, `data/`, `infra/` | the app, created by the agents (PLAN.md section 8) |
-| `scripts/`, `mcp/`, `justfile` | tooling |
+| `scripts/`, `justfile`, `.mcp.json`, `opencode.json` | tooling and agent configs (edit the two JSON files by hand) |
 
 Commands: `just setup` (once per clone), `just doctor` (tools and keys, never prints values), `just scan` (gitleaks + trivy), `just notify "msg"` (team Discord), `just opencode`. App commands (`uv run pytest`, `uv run tofu-redact …`) once agent B has scaffolded the project.

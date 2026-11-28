@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Starts an MCP server with the repo's .env loaded, so the committed MCP configs never contain secrets.
+# Runs a command with the repo's .env loaded, so keys never have to appear in committed files.
 #   with-env.sh [--require=VAR ...] <command> [args...]
 # In a git worktree without its own .env, it falls back to the main checkout's .env.
 set -euo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 envfile="$root/.env"
 if [[ ! -f "$envfile" ]]; then
   common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
@@ -29,7 +29,7 @@ while [[ $# -gt 0 && "$1" == --require=* ]]; do
   [[ -n "${!var:-}" ]] || missing+=("$var")
 done
 if (( ${#missing[@]} )); then
-  echo "MCP server not started: ${missing[*]} missing. Add it to $envfile (see .env.example)." >&2
+  echo "Not started: ${missing[*]} missing. Add it to $envfile (see .env.example)." >&2
   exit 1
 fi
 exec "$@"
