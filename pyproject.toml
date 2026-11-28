@@ -1,0 +1,39 @@
+[project]
+name = "tofu-redact"
+version = "0.1.0"
+description = "Offline secret and prompt-injection redaction for OpenTofu/Terraform workflows"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10,<3.0",
+    "httpx>=0.28,<1.0",
+    "cryptography>=44.0,<47.0",
+    "google-genai>=1.0,<2.0",
+]
+
+[project.scripts]
+tofu-redact = "tofu_redact.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10.0",
+    "ruff>=0.8,<1.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tofu_redact"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["model/tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
