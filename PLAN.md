@@ -463,7 +463,7 @@ Matching rule: a prediction counts if its text overlaps the true span and the la
 
 ```
 tofu-redact/
-  PLAN.md  README.md  LICENSE (Apache-2.0)  .env.example  pyproject.toml
+  PLAN.md  README.md  LICENSE (all rights reserved)  .env.example  pyproject.toml
   action.yml                      # composite GitHub Action
   src/tofu_redact/
     __init__.py

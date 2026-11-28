@@ -1,0 +1,31 @@
+tofu-redact
+
+Copyright (c) 2026 Nurgul Tokzhanova and Shashwat. All rights reserved.
+
+This repository is public so that it can be judged at Big Berlin Hack 2026. Being able to see the
+code does not give you permission to use it.
+
+Without the authors' prior written permission, you may not copy, modify, distribute, publish,
+sublicense or sell this software, its data or any part of them; use them to build, train or evaluate
+other software or models; or offer them as a service.
+
+What is permitted:
+
+1. Viewing the repository, and forking it on GitHub, as GitHub's Terms of Service allow for public
+   repositories. A fork grants no other rights.
+2. The jury, organizers and partners of Big Berlin Hack 2026 may clone, run and evaluate this
+   software and its data, including the submitted test set, for judging the hackathon.
+
+Third-party files keep their own terms and are not covered by this notice:
+
+- model/tools/ and .agents/skills/distil-hackathon/: from distil labs
+  (https://github.com/distil-labs/hackathon), provided for use at the hackathon.
+- Libraries, tools and services listed in README.md are used under their own licenses and are not
+  part of this repository.
+
+To ask for permission, contact the authors through GitHub: https://github.com/ntds111
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
