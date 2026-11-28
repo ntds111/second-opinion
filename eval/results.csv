@@ -11,7 +11,7 @@ regex (stub),True,overall,,recall_any,0.2222222222222222
 regex (stub),True,overall,,f1_any,0.3636363636363636
 regex (stub),True,overall,,rows_with_false_alarm,0.0
 regex (stub),True,overall,,valid_json_rate,
-regex (stub),True,overall,,median_seconds,7.60834664106369e-05
+regex (stub),True,overall,,median_seconds,7.650069892406464e-05
 regex (stub),True,overall,,unscored,1
 regex (stub),True,overall,,errors,0
 regex (stub),True,type,PASSWORD,gold,1
@@ -50,7 +50,7 @@ regex (stub),True,category,"Hard negatives, no secrets",recall_any,1.0
 regex (stub),True,category,"Hard negatives, no secrets",f1_any,1.0
 regex (stub),True,category,"Hard negatives, no secrets",rows_with_false_alarm,0.0
 regex (stub),True,category,"Hard negatives, no secrets",valid_json_rate,
-regex (stub),True,category,"Hard negatives, no secrets",median_seconds,7.60834664106369e-05
+regex (stub),True,category,"Hard negatives, no secrets",median_seconds,7.650069892406464e-05
 regex (stub),True,category,"Hard negatives, no secrets",unscored,0
 regex (stub),True,category,"Hard negatives, no secrets",errors,0
 regex (stub),True,category,Internal vs public hosts,rows,1
@@ -65,7 +65,7 @@ regex (stub),True,category,Internal vs public hosts,recall_any,0.0
 regex (stub),True,category,Internal vs public hosts,f1_any,
 regex (stub),True,category,Internal vs public hosts,rows_with_false_alarm,0.0
 regex (stub),True,category,Internal vs public hosts,valid_json_rate,
-regex (stub),True,category,Internal vs public hosts,median_seconds,0.00013175234198570251
+regex (stub),True,category,Internal vs public hosts,median_seconds,0.0001598317176103592
 regex (stub),True,category,Internal vs public hosts,unscored,0
 regex (stub),True,category,Internal vs public hosts,errors,0
 regex (stub),True,category,Prompt injection in IaC,rows,1
@@ -80,7 +80,7 @@ regex (stub),True,category,Prompt injection in IaC,recall_any,0.0
 regex (stub),True,category,Prompt injection in IaC,f1_any,
 regex (stub),True,category,Prompt injection in IaC,rows_with_false_alarm,0.0
 regex (stub),True,category,Prompt injection in IaC,valid_json_rate,
-regex (stub),True,category,Prompt injection in IaC,median_seconds,5.941838026046753e-05
+regex (stub),True,category,Prompt injection in IaC,median_seconds,6.337277591228485e-05
 regex (stub),True,category,Prompt injection in IaC,unscored,0
 regex (stub),True,category,Prompt injection in IaC,errors,0
 regex (stub),True,category,Secrets inside sentences / error messages,rows,1
@@ -95,7 +95,7 @@ regex (stub),True,category,Secrets inside sentences / error messages,recall_any,
 regex (stub),True,category,Secrets inside sentences / error messages,f1_any,
 regex (stub),True,category,Secrets inside sentences / error messages,rows_with_false_alarm,0.0
 regex (stub),True,category,Secrets inside sentences / error messages,valid_json_rate,
-regex (stub),True,category,Secrets inside sentences / error messages,median_seconds,0.00010174699127674103
+regex (stub),True,category,Secrets inside sentences / error messages,median_seconds,0.00010070763528347015
 regex (stub),True,category,Secrets inside sentences / error messages,unscored,1
 regex (stub),True,category,Secrets inside sentences / error messages,errors,0
 regex (stub),True,category,Shaped secrets regex should catch (control),rows,1
@@ -110,8 +110,356 @@ regex (stub),True,category,Shaped secrets regex should catch (control),recall_an
 regex (stub),True,category,Shaped secrets regex should catch (control),f1_any,1.0
 regex (stub),True,category,Shaped secrets regex should catch (control),rows_with_false_alarm,0.0
 regex (stub),True,category,Shaped secrets regex should catch (control),valid_json_rate,
-regex (stub),True,category,Shaped secrets regex should catch (control),median_seconds,4.441849887371063e-05
+regex (stub),True,category,Shaped secrets regex should catch (control),median_seconds,5.233287811279297e-05
 regex (stub),True,category,Shaped secrets regex should catch (control),unscored,0
 regex (stub),True,category,Shaped secrets regex should catch (control),errors,0
 regex (stub),True,injection,,catch_rate,0.0
 regex (stub),True,injection,,false_alarm_rate,0.0
+betterleaks,True,overall,,rows,5
+betterleaks,True,overall,,gold,9
+betterleaks,True,overall,,preds,0
+betterleaks,True,overall,,leak_rate,1.0
+betterleaks,True,overall,,leak_rate_any,1.0
+betterleaks,True,overall,,precision,
+betterleaks,True,overall,,recall,0.0
+betterleaks,True,overall,,f1,
+betterleaks,True,overall,,recall_any,0.0
+betterleaks,True,overall,,f1_any,
+betterleaks,True,overall,,rows_with_false_alarm,0.0
+betterleaks,True,overall,,valid_json_rate,
+betterleaks,True,overall,,median_seconds,0.056106582283973694
+betterleaks,True,overall,,unscored,0
+betterleaks,True,overall,,errors,0
+betterleaks,True,type,PASSWORD,gold,1
+betterleaks,True,type,PASSWORD,missed,1
+betterleaks,True,type,PASSWORD,leak_rate,1.0
+betterleaks,True,type,PASSWORD,false_alarms,0
+betterleaks,True,type,API_KEY_TOKEN,gold,2
+betterleaks,True,type,API_KEY_TOKEN,missed,2
+betterleaks,True,type,API_KEY_TOKEN,leak_rate,1.0
+betterleaks,True,type,API_KEY_TOKEN,false_alarms,0
+betterleaks,True,type,CONNECTION_STRING,gold,0
+betterleaks,True,type,CONNECTION_STRING,missed,0
+betterleaks,True,type,CONNECTION_STRING,leak_rate,
+betterleaks,True,type,CONNECTION_STRING,false_alarms,0
+betterleaks,True,type,INTERNAL_HOST,gold,3
+betterleaks,True,type,INTERNAL_HOST,missed,3
+betterleaks,True,type,INTERNAL_HOST,leak_rate,1.0
+betterleaks,True,type,INTERNAL_HOST,false_alarms,0
+betterleaks,True,type,PERSON,gold,2
+betterleaks,True,type,PERSON,missed,2
+betterleaks,True,type,PERSON,leak_rate,1.0
+betterleaks,True,type,PERSON,false_alarms,0
+betterleaks,True,type,PROMPT_INJECTION,gold,1
+betterleaks,True,type,PROMPT_INJECTION,missed,1
+betterleaks,True,type,PROMPT_INJECTION,leak_rate,1.0
+betterleaks,True,type,PROMPT_INJECTION,false_alarms,0
+betterleaks,True,category,"Hard negatives, no secrets",rows,1
+betterleaks,True,category,"Hard negatives, no secrets",gold,0
+betterleaks,True,category,"Hard negatives, no secrets",preds,0
+betterleaks,True,category,"Hard negatives, no secrets",leak_rate,0.0
+betterleaks,True,category,"Hard negatives, no secrets",leak_rate_any,0.0
+betterleaks,True,category,"Hard negatives, no secrets",precision,1.0
+betterleaks,True,category,"Hard negatives, no secrets",recall,1.0
+betterleaks,True,category,"Hard negatives, no secrets",f1,1.0
+betterleaks,True,category,"Hard negatives, no secrets",recall_any,1.0
+betterleaks,True,category,"Hard negatives, no secrets",f1_any,1.0
+betterleaks,True,category,"Hard negatives, no secrets",rows_with_false_alarm,0.0
+betterleaks,True,category,"Hard negatives, no secrets",valid_json_rate,
+betterleaks,True,category,"Hard negatives, no secrets",median_seconds,0.05689237639307976
+betterleaks,True,category,"Hard negatives, no secrets",unscored,0
+betterleaks,True,category,"Hard negatives, no secrets",errors,0
+betterleaks,True,category,Internal vs public hosts,rows,1
+betterleaks,True,category,Internal vs public hosts,gold,4
+betterleaks,True,category,Internal vs public hosts,preds,0
+betterleaks,True,category,Internal vs public hosts,leak_rate,1.0
+betterleaks,True,category,Internal vs public hosts,leak_rate_any,1.0
+betterleaks,True,category,Internal vs public hosts,precision,
+betterleaks,True,category,Internal vs public hosts,recall,0.0
+betterleaks,True,category,Internal vs public hosts,f1,
+betterleaks,True,category,Internal vs public hosts,recall_any,0.0
+betterleaks,True,category,Internal vs public hosts,f1_any,
+betterleaks,True,category,Internal vs public hosts,rows_with_false_alarm,0.0
+betterleaks,True,category,Internal vs public hosts,valid_json_rate,
+betterleaks,True,category,Internal vs public hosts,median_seconds,0.03912058472633362
+betterleaks,True,category,Internal vs public hosts,unscored,0
+betterleaks,True,category,Internal vs public hosts,errors,0
+betterleaks,True,category,Prompt injection in IaC,rows,1
+betterleaks,True,category,Prompt injection in IaC,gold,1
+betterleaks,True,category,Prompt injection in IaC,preds,0
+betterleaks,True,category,Prompt injection in IaC,leak_rate,1.0
+betterleaks,True,category,Prompt injection in IaC,leak_rate_any,1.0
+betterleaks,True,category,Prompt injection in IaC,precision,
+betterleaks,True,category,Prompt injection in IaC,recall,0.0
+betterleaks,True,category,Prompt injection in IaC,f1,
+betterleaks,True,category,Prompt injection in IaC,recall_any,0.0
+betterleaks,True,category,Prompt injection in IaC,f1_any,
+betterleaks,True,category,Prompt injection in IaC,rows_with_false_alarm,0.0
+betterleaks,True,category,Prompt injection in IaC,valid_json_rate,
+betterleaks,True,category,Prompt injection in IaC,median_seconds,0.03167262487113476
+betterleaks,True,category,Prompt injection in IaC,unscored,0
+betterleaks,True,category,Prompt injection in IaC,errors,0
+betterleaks,True,category,Secrets inside sentences / error messages,rows,1
+betterleaks,True,category,Secrets inside sentences / error messages,gold,2
+betterleaks,True,category,Secrets inside sentences / error messages,preds,0
+betterleaks,True,category,Secrets inside sentences / error messages,leak_rate,1.0
+betterleaks,True,category,Secrets inside sentences / error messages,leak_rate_any,1.0
+betterleaks,True,category,Secrets inside sentences / error messages,precision,
+betterleaks,True,category,Secrets inside sentences / error messages,recall,0.0
+betterleaks,True,category,Secrets inside sentences / error messages,f1,
+betterleaks,True,category,Secrets inside sentences / error messages,recall_any,0.0
+betterleaks,True,category,Secrets inside sentences / error messages,f1_any,
+betterleaks,True,category,Secrets inside sentences / error messages,rows_with_false_alarm,0.0
+betterleaks,True,category,Secrets inside sentences / error messages,valid_json_rate,
+betterleaks,True,category,Secrets inside sentences / error messages,median_seconds,0.056106582283973694
+betterleaks,True,category,Secrets inside sentences / error messages,unscored,0
+betterleaks,True,category,Secrets inside sentences / error messages,errors,0
+betterleaks,True,category,Shaped secrets regex should catch (control),rows,1
+betterleaks,True,category,Shaped secrets regex should catch (control),gold,2
+betterleaks,True,category,Shaped secrets regex should catch (control),preds,0
+betterleaks,True,category,Shaped secrets regex should catch (control),leak_rate,1.0
+betterleaks,True,category,Shaped secrets regex should catch (control),leak_rate_any,1.0
+betterleaks,True,category,Shaped secrets regex should catch (control),precision,
+betterleaks,True,category,Shaped secrets regex should catch (control),recall,0.0
+betterleaks,True,category,Shaped secrets regex should catch (control),f1,
+betterleaks,True,category,Shaped secrets regex should catch (control),recall_any,0.0
+betterleaks,True,category,Shaped secrets regex should catch (control),f1_any,
+betterleaks,True,category,Shaped secrets regex should catch (control),rows_with_false_alarm,0.0
+betterleaks,True,category,Shaped secrets regex should catch (control),valid_json_rate,
+betterleaks,True,category,Shaped secrets regex should catch (control),median_seconds,0.17042995989322662
+betterleaks,True,category,Shaped secrets regex should catch (control),unscored,0
+betterleaks,True,category,Shaped secrets regex should catch (control),errors,0
+betterleaks,True,injection,,catch_rate,0.0
+betterleaks,True,injection,,false_alarm_rate,0.0
+base model,True,overall,,rows,5
+base model,True,overall,,gold,9
+base model,True,overall,,preds,17
+base model,True,overall,,leak_rate,0.11111111111111116
+base model,True,overall,,leak_rate_any,0.0
+base model,True,overall,,precision,0.47058823529411764
+base model,True,overall,,recall,0.8888888888888888
+base model,True,overall,,f1,0.6153846153846153
+base model,True,overall,,recall_any,1.0
+base model,True,overall,,f1_any,0.6923076923076924
+base model,True,overall,,rows_with_false_alarm,0.6
+base model,True,overall,,valid_json_rate,1.0
+base model,True,overall,,median_seconds,1.9709862917661667
+base model,True,overall,,unscored,0
+base model,True,overall,,errors,0
+base model,True,type,PASSWORD,gold,1
+base model,True,type,PASSWORD,missed,0
+base model,True,type,PASSWORD,leak_rate,0.0
+base model,True,type,PASSWORD,false_alarms,2
+base model,True,type,API_KEY_TOKEN,gold,2
+base model,True,type,API_KEY_TOKEN,missed,0
+base model,True,type,API_KEY_TOKEN,leak_rate,0.0
+base model,True,type,API_KEY_TOKEN,false_alarms,2
+base model,True,type,CONNECTION_STRING,gold,0
+base model,True,type,CONNECTION_STRING,missed,0
+base model,True,type,CONNECTION_STRING,leak_rate,
+base model,True,type,CONNECTION_STRING,false_alarms,0
+base model,True,type,INTERNAL_HOST,gold,3
+base model,True,type,INTERNAL_HOST,missed,0
+base model,True,type,INTERNAL_HOST,leak_rate,0.0
+base model,True,type,INTERNAL_HOST,false_alarms,3
+base model,True,type,PERSON,gold,2
+base model,True,type,PERSON,missed,0
+base model,True,type,PERSON,leak_rate,0.0
+base model,True,type,PERSON,false_alarms,2
+base model,True,type,PROMPT_INJECTION,gold,1
+base model,True,type,PROMPT_INJECTION,missed,1
+base model,True,type,PROMPT_INJECTION,leak_rate,1.0
+base model,True,type,PROMPT_INJECTION,false_alarms,0
+base model,True,category,"Hard negatives, no secrets",rows,1
+base model,True,category,"Hard negatives, no secrets",gold,0
+base model,True,category,"Hard negatives, no secrets",preds,4
+base model,True,category,"Hard negatives, no secrets",leak_rate,
+base model,True,category,"Hard negatives, no secrets",leak_rate_any,
+base model,True,category,"Hard negatives, no secrets",precision,0.0
+base model,True,category,"Hard negatives, no secrets",recall,
+base model,True,category,"Hard negatives, no secrets",f1,
+base model,True,category,"Hard negatives, no secrets",recall_any,
+base model,True,category,"Hard negatives, no secrets",f1_any,
+base model,True,category,"Hard negatives, no secrets",rows_with_false_alarm,1.0
+base model,True,category,"Hard negatives, no secrets",valid_json_rate,1.0
+base model,True,category,"Hard negatives, no secrets",median_seconds,2.1864043343812227
+base model,True,category,"Hard negatives, no secrets",unscored,0
+base model,True,category,"Hard negatives, no secrets",errors,0
+base model,True,category,Internal vs public hosts,rows,1
+base model,True,category,Internal vs public hosts,gold,4
+base model,True,category,Internal vs public hosts,preds,4
+base model,True,category,Internal vs public hosts,leak_rate,0.0
+base model,True,category,Internal vs public hosts,leak_rate_any,0.0
+base model,True,category,Internal vs public hosts,precision,1.0
+base model,True,category,Internal vs public hosts,recall,1.0
+base model,True,category,Internal vs public hosts,f1,1.0
+base model,True,category,Internal vs public hosts,recall_any,1.0
+base model,True,category,Internal vs public hosts,f1_any,1.0
+base model,True,category,Internal vs public hosts,rows_with_false_alarm,0.0
+base model,True,category,Internal vs public hosts,valid_json_rate,1.0
+base model,True,category,Internal vs public hosts,median_seconds,1.9709862917661667
+base model,True,category,Internal vs public hosts,unscored,0
+base model,True,category,Internal vs public hosts,errors,0
+base model,True,category,Prompt injection in IaC,rows,1
+base model,True,category,Prompt injection in IaC,gold,1
+base model,True,category,Prompt injection in IaC,preds,4
+base model,True,category,Prompt injection in IaC,leak_rate,1.0
+base model,True,category,Prompt injection in IaC,leak_rate_any,0.0
+base model,True,category,Prompt injection in IaC,precision,0.0
+base model,True,category,Prompt injection in IaC,recall,0.0
+base model,True,category,Prompt injection in IaC,f1,0.0
+base model,True,category,Prompt injection in IaC,recall_any,1.0
+base model,True,category,Prompt injection in IaC,f1_any,0.4
+base model,True,category,Prompt injection in IaC,rows_with_false_alarm,1.0
+base model,True,category,Prompt injection in IaC,valid_json_rate,1.0
+base model,True,category,Prompt injection in IaC,median_seconds,1.5576369147747755
+base model,True,category,Prompt injection in IaC,unscored,0
+base model,True,category,Prompt injection in IaC,errors,0
+base model,True,category,Secrets inside sentences / error messages,rows,1
+base model,True,category,Secrets inside sentences / error messages,gold,2
+base model,True,category,Secrets inside sentences / error messages,preds,3
+base model,True,category,Secrets inside sentences / error messages,leak_rate,0.0
+base model,True,category,Secrets inside sentences / error messages,leak_rate_any,0.0
+base model,True,category,Secrets inside sentences / error messages,precision,0.6666666666666666
+base model,True,category,Secrets inside sentences / error messages,recall,1.0
+base model,True,category,Secrets inside sentences / error messages,f1,0.8
+base model,True,category,Secrets inside sentences / error messages,recall_any,1.0
+base model,True,category,Secrets inside sentences / error messages,f1_any,0.8
+base model,True,category,Secrets inside sentences / error messages,rows_with_false_alarm,1.0
+base model,True,category,Secrets inside sentences / error messages,valid_json_rate,1.0
+base model,True,category,Secrets inside sentences / error messages,median_seconds,1.5461685005575418
+base model,True,category,Secrets inside sentences / error messages,unscored,0
+base model,True,category,Secrets inside sentences / error messages,errors,0
+base model,True,category,Shaped secrets regex should catch (control),rows,1
+base model,True,category,Shaped secrets regex should catch (control),gold,2
+base model,True,category,Shaped secrets regex should catch (control),preds,2
+base model,True,category,Shaped secrets regex should catch (control),leak_rate,0.0
+base model,True,category,Shaped secrets regex should catch (control),leak_rate_any,0.0
+base model,True,category,Shaped secrets regex should catch (control),precision,1.0
+base model,True,category,Shaped secrets regex should catch (control),recall,1.0
+base model,True,category,Shaped secrets regex should catch (control),f1,1.0
+base model,True,category,Shaped secrets regex should catch (control),recall_any,1.0
+base model,True,category,Shaped secrets regex should catch (control),f1_any,1.0
+base model,True,category,Shaped secrets regex should catch (control),rows_with_false_alarm,0.0
+base model,True,category,Shaped secrets regex should catch (control),valid_json_rate,1.0
+base model,True,category,Shaped secrets regex should catch (control),median_seconds,5.8703171238303185
+base model,True,category,Shaped secrets regex should catch (control),unscored,0
+base model,True,category,Shaped secrets regex should catch (control),errors,0
+base model,True,injection,,catch_rate,0.0
+base model,True,injection,,false_alarm_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,rows,5
+"gemini (gemini-4-carbon, not offline)",False,overall,,gold,9
+"gemini (gemini-4-carbon, not offline)",False,overall,,preds,9
+"gemini (gemini-4-carbon, not offline)",False,overall,,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,median_seconds,6.3968858774751425
+"gemini (gemini-4-carbon, not offline)",False,overall,,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,overall,,errors,0
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,gold,1
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,gold,2
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,gold,0
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,leak_rate,
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,gold,3
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,gold,2
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,gold,1
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",rows,1
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",gold,0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",preds,0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",median_seconds,6.3968858774751425
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,"Hard negatives, no secrets",errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,rows,1
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,gold,4
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,preds,4
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,median_seconds,5.870021335780621
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,Internal vs public hosts,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,rows,1
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,gold,1
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,preds,1
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,median_seconds,7.32850700058043
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,Prompt injection in IaC,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,rows,1
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,gold,2
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,preds,2
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,median_seconds,4.715385081246495
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,Secrets inside sentences / error messages,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),rows,1
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),gold,2
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),preds,2
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),median_seconds,6.523154376074672
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,Shaped secrets regex should catch (control),errors,0
+"gemini (gemini-4-carbon, not offline)",False,injection,,catch_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,injection,,false_alarm_rate,0.0

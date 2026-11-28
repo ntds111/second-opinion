@@ -18,7 +18,14 @@ from pathlib import Path
 import httpx
 import regex_stub
 
-from tofu_redact.detect import HOST, MODEL_TYPES, DetectorUnavailable, detect_with_info, parse_entities, system_prompt
+from tofu_redact.detect import (
+    HOST,
+    MODEL_TYPES,
+    DetectorUnavailable,
+    detect_with_info,
+    parse_entities,
+    system_prompt,
+)
 
 
 @dataclass
@@ -114,13 +121,27 @@ class BetterleaksDetector:
 
     def predict(self, chunk: str) -> Prediction:
         start = time.perf_counter()
-        # v2 CLI (docs/scanning.md): read stdin, JSON report to stdout, no terminal findings.
+        # Betterleaks 1.10.1: JSON report to stdout, no banner or log lines on stdout.
+        # External config/validation env vars must not change the baseline on a scanned chunk.
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("BETTERLEAKS_", "GITLEAKS_"))}
         proc = subprocess.run(
-            [self.bin, "stdin", "--silent", "--output", "-"],
+            [
+                self.bin,
+                "stdin",
+                "--no-banner",
+                "--log-level",
+                "error",
+                "--report-format",
+                "json",
+                "--report-path",
+                "-",
+            ],
             input=chunk,
             capture_output=True,
             text=True,
             timeout=60,
+            env=env,
+            check=False,
         )
         seconds = time.perf_counter() - start
         if proc.returncode not in (0, 1):  # 1 = findings
