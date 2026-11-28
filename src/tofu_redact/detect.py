@@ -7,7 +7,6 @@ import os
 import sys
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 from urllib.parse import urlparse
 
 import httpx
@@ -23,15 +22,6 @@ ALLOWED_TYPES = frozenset(
         "PROMPT_INJECTION",
     }
 )
-
-EntityType = Literal[
-    "PASSWORD",
-    "API_KEY_TOKEN",
-    "CONNECTION_STRING",
-    "INTERNAL_HOST",
-    "PERSON",
-    "PROMPT_INJECTION",
-]
 
 DEFAULT_LLAMA_URL = "http://127.0.0.1:8080/v1/chat/completions"
 
@@ -171,7 +161,10 @@ def detect_with_meta(
             if attempt == 0:
                 continue
 
-    print(f"tofu-redact detect() fallback to [] after retry: {last_err}", file=sys.stderr)
+    print(
+        f"tofu-redact detect() fallback to [] after retry: {type(last_err).__name__}",
+        file=sys.stderr,
+    )
     return [], False
 
 

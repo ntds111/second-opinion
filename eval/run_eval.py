@@ -29,7 +29,8 @@ from tofu_redact.detect import (
     detect_with_meta,
     load_system_prompt,
 )
-from tofu_redact.regex_rules import find_betterleaks_spans, find_regex_spans
+from tofu_redact.redact import merge_spans
+from tofu_redact.regex_rules import Span, find_betterleaks_spans, find_regex_spans
 
 
 @dataclass(frozen=True)
@@ -205,19 +206,14 @@ def evaluate_detector(
             )
         elif name == "hybrid":
             r_spans = [
-                {"text": s.text, "type": s.type}
-                for s in find_regex_spans(text, use_betterleaks=False)
-                if s.type != "HIDDEN_UNICODE"
+                s for s in find_regex_spans(text, use_betterleaks=False) if s.type != "HIDDEN_UNICODE"
             ]
-            m_spans, valid_json = detect_with_meta(
+            m_raw, valid_json = detect_with_meta(
                 text, base_url=tuned_url, system_prompt=system_prompt
             )
-            seen = {(x["text"], x["type"]) for x in r_spans}
-            preds_raw = list(r_spans)
-            for m in m_spans:
-                if (m["text"], m["type"]) not in seen:
-                    preds_raw.append(m)
-                    seen.add((m["text"], m["type"]))
+            m_spans = [Span(text=m["text"], type=m["type"], detector="model") for m in m_raw]
+            merged = merge_spans(text, r_spans, m_spans)
+            preds_raw = [{"text": m.text, "type": m.type} for m in merged]
         elif name == "gemini":
             preds_raw, valid_json = _run_gemini(text, system_prompt)
         else:

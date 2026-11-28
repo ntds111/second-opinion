@@ -48,14 +48,27 @@ def test_detect_anti_hallucination_and_retry_on_bad_json():
     assert ents == [{"text": "Summer2024!", "type": "PASSWORD"}]
 
 
-def test_detect_fails_safe_to_empty_after_double_error():
+def test_detect_fails_safe_to_empty_after_double_error(capsys):
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(500, text="server error")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"entities": [{"text": "SECRET_VAL_99", "label": "PASSWORD"}]}'
+                        }
+                    }
+                ]
+            },
+        )
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    ents, valid = detect_with_meta('db_auth = "Summer2024!"', client=client)
+    ents, valid = detect_with_meta('db_auth = "SECRET_VAL_99"', client=client)
     assert valid is False
     assert ents == []
+    captured = capsys.readouterr()
+    assert "SECRET_VAL_99" not in captured.err
 
 
 def test_run_eval_writes_results_and_errors_on_fixtures(tmp_path: Path):
