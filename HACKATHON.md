@@ -213,6 +213,7 @@ Only **our track (5)** is kept here. The other tracks (Open Innovation, Almedia,
 - [ ] Google Cloud is now listed as a tool alongside Gemini (told to us on site, Sat 28 Nov). Do Gemini and Google Cloud count as **two** partners or one? How do we get credits?
 - [ ] **Deadline conflict:** the distil labs briefing (Sat 28 Nov) gave "about Sun 19:30" from the on-screen countdown; the main hackathon deadline is Sun 14:00. Confirm with the organizers. Until then, plan for **14:00**.
 - [ ] distil labs says "start from the official repo `distil-labs/hackathon`". Is it fine to run its `hackathon.md` flow in a separate clone and keep our app in this repo?
+- [ ] **License:** the submission asks for an "open-source repository". Our LICENSE is "all rights reserved" (public, free to view and to judge, no reuse without permission). Is a source-available license accepted, or must it be an open-source (OSI) license?
 
 ---
 

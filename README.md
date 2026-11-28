@@ -94,6 +94,13 @@ everything else with gitleaks' default rules: `data/`, `model/shared/`, `model/t
 
 Nurgul and Shashwat.
 
+## License
+
+All rights reserved: see [LICENSE](LICENSE). The repository is public for judging at Big Berlin Hack
+2026. The jury, organizers and partners may clone, run and evaluate it, including the test set, for the
+hackathon. Anyone else needs our written permission to copy, change, redistribute or reuse it. Files
+from distil labs (`model/tools/`, `.agents/skills/distil-hackathon/`) keep their own terms.
+
 ## Repo map
 
 | Path | What |
