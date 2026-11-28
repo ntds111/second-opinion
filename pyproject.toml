@@ -42,4 +42,5 @@ select = ["E", "F", "I", "UP", "B", "S", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+# Don't write test IDs (which embed fake secrets) into .pytest_cache: gitleaks scans the working tree.
+addopts = "-q -p no:cacheprovider"
