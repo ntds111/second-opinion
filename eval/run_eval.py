@@ -206,7 +206,9 @@ def evaluate_detector(
             )
         elif name == "hybrid":
             r_spans = [
-                s for s in find_regex_spans(text, use_betterleaks=False) if s.type != "HIDDEN_UNICODE"
+                s
+                for s in find_regex_spans(text, use_betterleaks=False)
+                if s.type != "HIDDEN_UNICODE"
             ]
             m_raw, valid_json = detect_with_meta(
                 text, base_url=tuned_url, system_prompt=system_prompt

@@ -49,18 +49,12 @@ def test_detect_anti_hallucination_and_retry_on_bad_json():
 
 
 def test_detect_fails_safe_to_empty_after_double_error(capsys):
+    bad_json = '{"entities": [{"text": "SECRET_VAL_99", "label": "PASSWORD"}]}'
+
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
-            json={
-                "choices": [
-                    {
-                        "message": {
-                            "content": '{"entities": [{"text": "SECRET_VAL_99", "label": "PASSWORD"}]}'
-                        }
-                    }
-                ]
-            },
+            json={"choices": [{"message": {"content": bad_json}}]},
         )
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
