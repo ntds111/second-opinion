@@ -286,26 +286,28 @@ format and its config shape, not its labels.
   prompt**. Needs about 25 GB free disk for a 4B student and `brew install llama.cpp`. Do one dry run on
   Saturday evening with the iteration-1 model.
 
-**Types: 4 for the model, the rest for the pattern finder.** Full definitions, examples, look-alikes
+**Types: 6 for the model, the rest for the pattern finder.** Full definitions, examples, look-alikes
 and the model's rules are in **`data/labels.md`** (shared contract, agreed at M0; it wins over this section).
 
 | Model type | What it is |
 |---|---|
-| `SECRET` | any credential value (password, token, API key, the password inside a connection string) |
+| `PASSWORD` | a password or passphrase a person or service logs in with |
+| `API_KEY_TOKEN` | a machine credential: API key, access or bearer token, client or webhook secret |
+| `CONNECTION_STRING` | a whole connection string that contains a credential, in any form |
 | `INTERNAL_HOST` | a hostname of the client's own infrastructure |
 | `PERSON` | a real person's name |
 | `PROMPT_INJECTION` | text that gives instructions to an AI assistant or agent |
 
 The **pattern finder** (`regex_rules.py` + Betterleaks) owns everything with a fixed shape: private key
-blocks, ARNs, AWS account IDs, emails, IP addresses (private ranges), connection strings, prefixed tokens,
-hidden Unicode. Fewer, harder types also mean more lift: the base model does well on fixed shapes and
-badly on these 4.
+blocks, ARNs, AWS account IDs, emails, IP addresses (private ranges), prefixed tokens, standard
+`scheme://user:pass@host` connection strings, hidden Unicode. Overlap is fine; results are merged. Fewer,
+harder types also mean more lift: the base model does well on fixed shapes and badly on these 6.
 
 **Input:** one chunk of plan/log text.
 **Output (exact JSON, nothing else).** The key is `type`, as in `pii-extraction`:
 
 ```json
-{"entities": [{"text": "Summer2024!", "type": "SECRET"},
+{"entities": [{"text": "Summer2024!", "type": "PASSWORD"},
               {"text": "db-prod-1.internal.acme.local", "type": "INTERNAL_HOST"}]}
 ```
 
@@ -316,7 +318,7 @@ output JSON as a string):
 
 ```json
 {"messages": [{"role": "user", "content": "<chunk>"},
-              {"role": "assistant", "content": "{\"entities\": [{\"text\": \"...\", \"type\": \"SECRET\"}]}"}]}
+              {"role": "assistant", "content": "{\"entities\": [{\"text\": \"...\", \"type\": \"PASSWORD\"}]}"}]}
 ```
 
 ## 6. Data
@@ -607,6 +609,6 @@ step 4 (30 s), step 5 (25 s), step 6 (25 s).
 - Validate model output with pydantic; on invalid JSON retry once, then fall back to regex-only results
   and log the failure (never crash the pipeline, never pass unredacted text through on error).
 - **Anti-hallucination guard** (`detect.py`, data/labels.md): drop any entity whose `text` is not an exact
-  substring of the chunk or whose `type` is not one of the 4. Temperature 0, thinking off, output capped.
+  substring of the chunk or whose `type` is not one of the 6. Temperature 0, thinking off, output capped.
 - **Fail closed:** if detection errors, output nothing or a fully masked chunk, never the raw text.
 - Write a test for every bug fixed. Keep README, this file and HACKATHON.md in sync when decisions change.
