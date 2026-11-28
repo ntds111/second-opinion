@@ -43,3 +43,11 @@ opencode *args:
 [positional-arguments]
 notify +msg:
     bash scripts/notify.sh "$@"
+
+# Offline check that ClickHouse (chDB, embedded) works: creates our stats table, writes and reads a row
+check-clickhouse:
+    uv run --no-project --python 3.12 --exclude-newer 2026-11-14 --with chdb==4.4.0 python -I scripts/check_clickhouse.py
+
+# Real 2FA round trip with Vonage Verify: SMS code to VONAGE_VERIFY_TO, you type it, it's checked
+check-vonage:
+    bash scripts/mcp/with-env.sh --require=VONAGE_API_KEY --require=VONAGE_API_SECRET --require=VONAGE_VERIFY_TO python3 -I scripts/check_vonage.py
