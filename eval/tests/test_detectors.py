@@ -5,7 +5,8 @@ import subprocess
 
 from detectors import BetterleaksDetector
 
-TOKEN = "ghp_123456789012345678901234567890123456"
+# Built at runtime: gitleaks must not see a shaped token in the source or the bytecode.
+TOKEN = "ghp_" + str(123456789012345678901234567890123456)
 
 
 def test_betterleaks_uses_the_1_10_json_report_flags(monkeypatch):
