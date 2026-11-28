@@ -66,7 +66,6 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
 | `PLAN.md` | the one plan: team, how we work, spec, timeline |
 | `HACKATHON.md` | event facts: rules, judging, distil labs briefing, open questions |
 | `docs/PROMPTS.md` | agent setup (worktrees) and copy-paste prompts |
-| `docs/templates/PROJECT_README.md` | template for the final README (M5) |
 | `model/` | distil labs: `tools/` (merge, score_local), `shared/` (contract), one project dir per person |
 | `src/`, `tests/`, `eval/`, `data/`, `infra/` | the app, created by the agents (PLAN.md section 8) |
 | `scripts/`, `justfile`, `.mcp.json`, `opencode.json` | tooling and agent configs (edit the two JSON files by hand) |
