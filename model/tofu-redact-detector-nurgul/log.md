@@ -82,3 +82,4 @@ Best model: - · Best Dataset: -
 - `jq` isn't installed; parse `--output json` with python3.
 - `git push -u` can't write `.git/config` (sandbox), so push with `git push origin nurgul/model`.
 - Proposed shared-contract changes, none made, all waiting for Nurgul and Shashwat: (1) test size 75 → 150 in `config.v1.yaml` and `use-case.md`; (2) a rule for multi-line comment injections; (3) "nothing to list" chunks must hold look-alikes only.
+- GitHub push protection rejected the generated rows (fake but Slack-shaped tokens in `full-shaped/output/new/turn_by_turn_test.jsonl`). So `synthetic-data-generation-test/*/output/` is **not committed**: the files are on disk in this worktree, and `distil dataset download` gets them again free by id. `data/test-nurgul.jsonl` will hit the same block. Nurgul decides: mark them as false positives in GitHub (they're synthetic, hard rule 2), or keep the rows out of git.
