@@ -10,6 +10,22 @@ __pycache__/
 
 # Environment / secrets
 .env
+.env.*
+!.env.example
+*.vault
+*.enc
+.tofu-redact/
+
+# Scan & analytics test artifacts
+*.redacted/
+chdb/
+*.chdb
+
+# OpenTofu / Terraform working files (keep synthetic engagement demo fixtures)
+.terraform/
+*.tfstate
+*.tfstate.*
+!data/fixtures/engagement/*.tfstate
 
 # OS / editor
 .DS_Store
@@ -19,4 +35,7 @@ __pycache__/
 my-model/
 my-model-merged/
 *.gguf
+*.tar
+*.tar.gz
+*.safetensors
 llama.cpp-src/
