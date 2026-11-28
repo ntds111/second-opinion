@@ -4,6 +4,8 @@
 > Blocks marked **Note** are our own reading, not organizer facts.
 > If this file conflicts with what organizers say on site or on Discord, the organizers win, so update this file.
 > Anything the organizers marked "SUBJECT TO CHANGE" may still change.
+>
+> **Event facts only.** Our team, project, plan and timeline are in [PLAN.md](PLAN.md).
 
 ## TL;DR
 
@@ -308,89 +310,6 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 ---
 
 
-
-## Our team
-
-Two people. Neither has trained or evaluated an LLM before, and both want to learn it.
-
-- **Nurgul:** data engineer. AWS, OpenTofu and Terraform, GitHub Actions, Python and SQL, data quality and testing.
-- **Shashwat:** platform and DevOps engineer. Terraform, Kubernetes, Helm, Prometheus and Grafana, CI/CD, AWS and GCP.
-- **Track decision:** **Distil Labs: "Going Offline"**.
-- **Side-challenge goals:** **Aikido "Most Secure Build"**, Vonage 2FA, ClickHouse.
-
----
-
-## Our project: tofu-redact
-
-> A two-minute read for the team. The full plan is in [PLAN.md](PLAN.md).
-
-**Problem.** Every infrastructure migration starts with `terraform state pull`. That one command puts the client's plaintext secrets on the consultant's laptop (state stores even `sensitive` values in plaintext), next to tfvars, CI logs and tickets with pasted plan output, right in the folder their AI coding agent reads. Files from outside can also hide prompt injections aimed at that agent (an emerging risk, not yet seen exploited in Terraform). The same leak happens in CI, when plan output gets pasted into PR comments and Slack.
-
-**Why existing tools aren't enough.** Regex tools like tfmask and Betterleaks catch secrets with a fixed shape (`AKIA...` keys, `password = ...`). They miss secrets that only context reveals: a password inside an error message, an internal hostname, a password with an unusual variable name. They can't spot a reworded instruction to an AI agent. They also wrongly mask harmless look-alikes like hashes and IDs.
-
-**Our solution.** `tofu-redact scan ./engagement/`, run **offline** after the state pull and before the AI agent opens the folder. The agent only gets the redacted copy.
-1. Regex, Betterleaks, the state's sensitive attributes and a hidden-Unicode check catch the obvious secrets.
-2. Our small AI model (≤ 4B, trained with distil labs, quantized and running on the laptop) catches the context-dependent ones and reworded prompt injections.
-3. Secrets become placeholders like `[PASSWORD_1]`, internal hosts become stable pseudonyms like `db-host-1`, injections are masked.
-4. The map of originals stays local and encrypted. Revealing a value needs a Vonage phone code. Stats go to a local ClickHouse.
-5. The same tool runs in CI on plan output before it's posted to a PR (GitHub Action).
-
-Demo: "Consultant, day 1 of a migration", in PLAN.md section 11.
-
-**How we win.** Two tables on our submitted test set (100–150 rows).
-1. **The official one (40% of judging): lift.** It compares the base model, our student and the GLM 5.3 teacher, scored by the platform. Next to it goes the quantized model's score on our laptop, with its size and speed.
-2. **The product one.** It compares regex alone, Betterleaks, the untrained model, our trained model, regex plus model, and a big cloud model (Gemini). The goal: regex plus model leaks clearly less, with few false alarms, and our small offline model holds up against Gemini.
-
-The distil labs briefing and skill decide how we train and measure (PLAN.md, top).
-
-**Partner technologies (need 4, each doing real work)**
-| Partner | Job in tofu-redact | Owner |
-|---|---|---|
-| distil labs | Trains the small offline model | Both (each trains their own; Pick 2 decides) |
-| Google Gemini | Cloud model column in the results table, and drafts synthetic seed examples that a person checks. Sees synthetic data only and is never in the redaction path. | Both |
-| ClickHouse | Redaction stats and audit trail: what was found, which category, and when an original was revealed | Nurgul |
-| Vonage | Phone-code check before revealing an original value (`tofu-redact reveal`, in the CLI) | Shashwat |
-| Google Cloud | Secret Manager holds our API keys (Vonage, Gemini). The GitHub Action reads them through Workload Identity Federation, so there are no long-lived keys in GitHub. Original secret values stay local and never go to the cloud. | Shashwat |
-| Aikido | Security scan for "Most Secure Build". **Counts only if organizers confirm.** | Shashwat |
-
-Considered and dropped: Cortea (financial fraud audit, no general API, would just be a logo), F13 (no brief yet), Tavily and Gradium (web search and voice don't fit an offline CI tool).
-
-**Scope for two people.** No web UI. The UI is the terminal and the GitHub PR comment, which suits a CI tool anyway. The error view becomes a Markdown report written by the eval script. Qontext is out.
-
-**Who does what: we race, we don't split.** Both of us build every milestone with our own agents (model, pipeline, eval). We pick the better build at **Pick 1, M2** (the pipeline, Sat 21:00) and **Pick 2, M3b** (the model, Sun 10:00). The hour-by-hour plan, agent setup and copy-paste prompts are in **[docs/RACE.md](docs/RACE.md)**.
-- **Shared:** only the contract that makes the two builds comparable. That is `data/labels.md`, `model/shared/` (prompt, judge rubric, 3 seeds) and the frozen test set `data/test.jsonl`.
-- **The one exception to "no split":** the partner integrations, built once on `main` after Pick 1. ClickHouse and the GitHub Action go to Nurgul's fleet; Vonage, Google Cloud and Aikido go to Shashwat's fleet.
-
-**Keeping the test honest** (PLAN.md hard rule 4)
-- We build the test set together: 75 rows each with distil-cli Phase 3, under the shared prompt. Then we merge it, review it together (10 rows each) and freeze it. It goes only into each Dataset's test split, never into `train.jsonl`, seeds, the generation prompt, mutators or the validator.
-- After the freeze, rows change only to fix a wrong label, agreed by both and logged in both `log.md` files.
-- Agents follow the same rule: no prompt holds test rows while it writes training data.
-
-**Learning together**
-- **Kickoff, 30 min:** read the distil labs skill together (`distil-hackathon`), and agree on the types, the JSON output format and `model/shared/`.
-- **Teacher rounds:** read the teacher's wrong answers together and agree the prompt fix, then freeze.
-- **Error analysis after each training:** go through both of our platform failure logs and `eval/errors.md`. Each of us picks one change for our next iteration, so we test two ideas per round.
-
-**Milestones.** We meet at each milestone. A milestone is done when **each** of us has its artifact on our own `<name>/` branches, and the shared artifacts are on `main`. If one of us slips, the other's build carries on: take the fallback and move on.
-
-Re-timed Sat 28 Nov, 17:20, for the race plan. Job times are from the distil labs skill: about 5 min per teacher round, 5–25 min to generate 1,500 rows, about 50 min to train 4B, 1–1.5 h per iteration.
-
-| # | Target time | Done when this artifact exists | Who | Fallback if late |
-|---|---|---|---|---|
-| **M0** | Sat 18:00 | Both laptops set up (`distil auth`, `distil skill install`, credits, `brew install llama.cpp`, `.env`). `data/labels.md` and `model/shared/` merged to `main`. Open questions asked before the organizers' one-on-ones end at 18:00 | Together | — |
-| **M1** | Sat 20:15 | **Shared:** test set (150 rows, 75 each) merged, reviewed, and **frozen with the prompt** after the teacher rounds (`data/test.jsonl`, by 19:45). **Each:** own generation prompt, mutators and validator, smoke checked, 1,500 rows generated, **4B + 2B training submitted**, ids and prices in own `log.md` | Together (test set, freeze), each (training) | Freeze after the best teacher round so far |
-| **M2** | Sat 21:00, **Pick 1** | **Each:** `tofu-redact scan` end to end with Wi-Fi off, using the base model on `llama-server`, with first rows in `eval/results.md`. Then the better pipeline is merged to `main` | Each, then together | Regex only end to end; the model step comes later |
-| **M3** | Sat 23:00, **today's output** | **Each:** iteration 1 trained. `eval/lift-<name>.md` with the platform scores (base vs student vs teacher) and the quantized `score_local.py` score from the laptop dry run. `eval/results.md` with all columns, plus `eval/errors.md`. Posted to Discord. Iteration-2 top-up started before sleeping | Each | Results with iteration 1 only |
-| **M3b** | Sun 10:00, **Pick 2** | Smallest student within noise of the best, across both of us, quantized and swapped in. Final `eval/lift.md` with the hardware line | Together | Ship the best model so far |
-| **M4** | **Sun 11:00, feature freeze** | GitHub Action runs green on a demo PR and posts the redacted plan. Vonage reveal works. ClickHouse stats query works. Aikido screenshot saved. | Integration issues (docs/RACE.md) | Cut in this order: Google Cloud, Vonage, ClickHouse. Never cut the lift or results table. |
-| **M5** | Sun 12:30 | 2-minute video uploaded (script: PLAN.md section 11). README complete: pitch, architecture, setup, results, partner tech, API docs, hardware, and what worked and what didn't in both builds | Both | One continuous take, no editing |
-| **M6** | **Sun 13:30** | Submitted: form, video link, repo link, **test set**, **hardware**, Aikido screenshot, competition opt-in. Repo checked for secrets and `.env.example` complete. | Both | — |
-| — | Sun 14:00 | Hard deadline. Nothing counts after it. | — | — |
-| — | Sun 15:30 | Live demos (5-minute pitch if we're a finalist) | Both | — |
-
-**Rules.** Fake data only, no real secrets, nothing committed with keys.
-
----
 
 ## Open questions (resolve on site or on Discord, then update this file)
 

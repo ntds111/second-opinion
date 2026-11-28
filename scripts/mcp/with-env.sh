@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Starts an MCP server with the repo's .env loaded, so the committed MCP configs never contain secrets.
 #   with-env.sh [--require=VAR ...] <command> [args...]
-# Works in every git worktree, because Orca copies .env into each one (.worktreeinclude).
+# In a git worktree without its own .env, it falls back to the main checkout's .env.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 envfile="$root/.env"
+if [[ ! -f "$envfile" ]]; then
+  common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+  if [[ -n "$common" && -f "$(dirname "$common")/.env" ]]; then envfile="$(dirname "$common")/.env"; fi
+fi
 
 if [[ -f "$envfile" ]]; then
   # Parse KEY=VALUE lines WITHOUT executing the file (no `source`). Variables already set in the environment win.

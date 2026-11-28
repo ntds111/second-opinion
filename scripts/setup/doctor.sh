@@ -6,10 +6,10 @@ ok() { printf '  \033[32mok\033[0m  %s\n' "$*"; }
 no() { printf '  \033[31m--\033[0m  %s\n' "$*"; }
 
 echo "Tools"
-for c in git gh node pnpm uv docker claude opencode stably-orca just gitleaks trivy tmux gpu-screen-recorder playwright-cli distil; do
+for c in git gh node pnpm uv docker claude opencode just gitleaks trivy tmux gpu-screen-recorder playwright-cli distil; do
   if command -v "$c" >/dev/null 2>&1; then ok "$c"; else no "$c"; fi
 done
-if [[ -x "$HOME/.safe-chain/bin/safe-chain" ]]; then ok "safe-chain"; else no "safe-chain (bash scripts/setup/install-system.sh)"; fi
+if [[ -x "$HOME/.safe-chain/bin/safe-chain" ]]; then ok "safe-chain"; else no "safe-chain"; fi
 
 echo "Repo"
 if [[ "$(git -C "$root" config core.hooksPath 2>/dev/null)" == ".githooks" ]]; then ok "git hooks enabled"; else no "git hooks (run: just setup)"; fi
