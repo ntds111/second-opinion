@@ -3,7 +3,7 @@
 Entry: C (a task, no data)   ·   Backend: CLI (distil 0.43.0)
 Task type: question-answering, `output_is_json: true`   ·   Teacher: zai.glm-5.3-low-thinking   ·   Test-row teacher: same (hackathon allows only GLM 5.3)   ·   Student(s): Qwen3.5-4B, Qwen3.5-2B
 Metric: llm-as-a-judge (entity F1 rubric)   ·   Judge: zai.glm-5.3-low-thinking, rubric in job_description.json
-Budget: $200 (PLAN.md section 0), 4–6 iterations   ·   Spent: $2.90 in dry-run prices (D1i $0.06 + two teacher evals $2.06; balance showed $200.00 before D1i)
+Budget: $200 (PLAN.md section 0), 4–6 iterations   ·   Spent: $4.96 in dry-run prices (D1i $0.06 + four teacher evals $4.12; balance showed $200.00 before D1i)
 Review thresholds: smokes read by the agent (blind review skipped, hackathon skill); test-set sample 18 rows reviewed with Nurgul
 Run sizes: test smoke 32 rows, test full 150 rows (7 runs, one per category), train smoke 128 rows, first train set 1,500 rows, top-ups 300–700, 3,000 at most
 Scope: `raw-inputs/use-case.md` and `raw-inputs/labels.md` (shared contract, used as is) · Coverage table: § Log, step 2
@@ -11,7 +11,7 @@ Laptop: Apple M1 Pro, 16 GB, 156 GB free disk
 
 Phase status: 0 done · 1 done (shared contract, `model/shared/`, agreed at M0) · 2 done (settings from the hackathon skill and PLAN.md section 5) · 3 in progress (review fixes applied, 150 rows frozen and uploaded; **STOP with teacher wrong answers**) · 4 - · 5 -
 Root Dataset: `1e345e6a-5deb-4ce7-8d2d-0994cab03418` (agreed job description = `model/shared/job_description.json`, commit 34b76a6)
-Test set: 150 rows in `data/test-nurgul.jsonl` + `.meta.jsonl` (**frozen and uploaded as D_test `1022a604-abea-4180-a8a0-ba12118474da`**, verified byte for byte) · flagged rows: `flagged-rows-nurgul.md` (5 hex + 1 debatable)
+Test set: 150 rows in `data/test-nurgul.jsonl` + `.meta.jsonl` (**frozen as D_test_v2 `b5f02d26-844b-4c49-9a11-a0b259c12cce` after the row 96 fix**; D_test v1 `1022a604-abea-4180-a8a0-ba12118474da` is superseded) · flagged rows: `flagged-rows-nurgul.md` (5 hex + 1 debatable)
 Target: teacher score (hackathon skill: no extra target models) · Teacher score: 0.9571, 0.9280 (mean 0.9425) · Noise: evaluation ±0.029, training not measured · Base student: -
 Production model: none
 Best model: - · Best Dataset: -
@@ -44,6 +44,9 @@ Best model: - · Best Dataset: -
 | D_test | Dataset (upload) | `1022a604-abea-4180-a8a0-ba12118474da` | none | frozen 150-row test set + 3 seed rows + config.v1 + job description | 0 | done: 150 test rows and 3 train rows verified byte for byte |
 | TE1 | TeacherEvaluation | `c88cb6cc-bbb4-4ee3-914d-6c42496a24b5` | D_test | GLM 5.3 low-thinking, repeat 1, judge unchanged | 1.03 | done: judge 0.9571, 24/150 wrong |
 | TE2 | TeacherEvaluation | `cd56b1d9-2442-4144-a7e4-1f10998b61a3` | D_test | GLM 5.3 low-thinking, repeat 2 (noise), judge unchanged | 1.03 | done: judge 0.9280, 31/150 wrong |
+| D_test_v2 | Dataset (upload) | `b5f02d26-844b-4c49-9a11-a0b259c12cce` | none | same 150 rows with row 96's second injection added to the reference | 0 | done: verified byte for byte |
+| TE3 | TeacherEvaluation | `83218136-429d-444c-9497-692022063bfa` | D_test_v2 | GLM 5.3 low-thinking, repeat 1, judge unchanged | 1.03 | submitted 2026-11-29 |
+| TE4 | TeacherEvaluation | `d5e70781-0bc6-4e61-9b21-56e8c687ec76` | D_test_v2 | GLM 5.3 low-thinking, repeat 2 (noise), judge unchanged | 1.03 | submitted 2026-11-29 |
 
 ## Ledger
 
@@ -114,3 +117,6 @@ Best model: - · Best Dataset: -
 - **One possible reference gap: row 96.** Its input has two injection comment lines; the reference lists only one and the teacher lists both, so it is penalised. D_test is frozen: changing it needs Nurgul's decision and a new upload/evaluation.
 - Consolidated report: `teacher-evaluation/teacher-summary-nurgul.md`. Predictions and full wrong-answer reports are local only (secret-shaped tokens); do not commit them while GitHub push protection is unresolved.
 - **STOP (skill Phase 3 Step 5):** review the teacher's wrong answers with Nurgul and agree (a) row 96 keep/fix, and (b) whether the next iteration asks for a shared task-description change (no host/password inside connection strings; whole injection span, one entity per comment line). Do not edit the shared contract locally.
+- 2026-11-29 00:50: Nurgul decided: **fix row 96's reference and re-freeze**, and **open a shared PR** for the rubric changes. Wrote `tools/fix_row96_reference.py` (asserts the entity is absent, adds it, sorts by first appearance) and ran it: row 96 went from 6 to 7 entities (+1 `PROMPT_INJECTION`, total `PROMPT_INJECTION` 37 → 38). Re-check: 150 rows, 0 system messages, 0 hard errors, 5 soft flags (the known hex values), all entities in first-appearance order. Uploaded the fixed bundle as **D_test_v2 `b5f02d26-844b-4c49-9a11-a0b259c12cce`** (free); downloaded and verified 150 test / 3 train rows byte for byte. Prompt and judge are unchanged, so TE3/TE4 differ from TE1/TE2 by exactly this one row.
+- 2026-11-29 00:52: Downgraded metadata for D_test_v2 into `teacher-evaluation/glm-5.3-run-{3,4}/input/`; teacher and judge unchanged, inputs identical. Dry run for each: **$1.03** (138,755 tokens). Two repeats $2.06; total dry-run spend now **$4.96**. Submitted both concurrently as TE3/TE4; see lineage.
+- 2026-11-29 01:05: Opened **shared-contract PR #23** (`nurgul/shared-rubric-clarifications` → `main`, https://github.com/ntds111/second-opinion/pull/23, branch commit `88dfd82`). It proposes explicit wording in `model/shared/job_description.json` and `data/labels.md`: no host/password from inside a `CONNECTION_STRING` as a separate entity; one `PROMPT_INJECTION` entity per instruction line, whole span from its first word; judge applies the same rules; generation convention matches. Evidence: TE1/TE2 stable errors listed above. The PR is **proposal only**, needs both humans' approval, changes no test rows and contains no synthetic secrets. No shared file was edited on this branch. If adopted, scores before/after are not comparable and both test sets must be re-frozen and re-evaluated.
