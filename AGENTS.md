@@ -34,7 +34,7 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
    - Current IDs as of 2026-11-26 (verify before hardcoding):
      - Gemini: `gemini-4-hydrogen` (fast default, free tier), `gemini-4-carbon` (strongest), `gemini-3.8-flash` (cheap)
      - Claude: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`
-   - When writing Gemini code, use the `gemini-api-dev` / `gemini-live-api-dev` skills, and keep model names in one config file.
+   - When writing Gemini code, check current docs with the `gemini-docs` MCP server (in `.mcp.json` and `opencode.json`), and keep model names in one config file.
    - Handle errors in the product:
      - **503** (model overloaded): retry with backoff, then fall back to another model.
      - **429** (spend cap or rate limit): surface it clearly; a human raises the cap.

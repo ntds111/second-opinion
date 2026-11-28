@@ -5,7 +5,6 @@
 //   node scripts/mcp/sync.mjs --disable NAME   disable a server for all agents, then regenerate
 // Writes:
 //   .mcp.json                (Claude Code)
-//   .cursor/mcp.json         (Cursor)
 //   opencode.json            (opencode; only its "mcp" key is replaced)
 // Servers with "requires" start through scripts/mcp/with-env.sh, which loads .env, so no secret ever lands in these files.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -41,14 +40,12 @@ const launch = (name, s) =>
     : { command: s.command[0], args: s.command.slice(1) };
 
 const claude = { mcpServers: {} };
-const cursor = { mcpServers: {} };
 const opencodeMcp = {};
 
 for (const [name, s] of Object.entries(src.servers)) {
   if (s.url) {
     if (s.enabled) {
       claude.mcpServers[name] = { type: "http", url: s.url };
-      cursor.mcpServers[name] = { url: s.url };
     }
     opencodeMcp[name] = { type: "remote", url: s.url, enabled: Boolean(s.enabled) };
     continue;
@@ -56,10 +53,6 @@ for (const [name, s] of Object.entries(src.servers)) {
   const l = launch(name, s);
   if (s.enabled) {
     claude.mcpServers[name] = { type: "stdio", ...l };
-    // Cursor may start servers outside the repo dir, so it gets ${workspaceFolder} instead of git rev-parse.
-    cursor.mcpServers[name] = s.requires?.length
-      ? { command: "bash", args: ["${workspaceFolder}/scripts/mcp/with-env.sh", ...requireFlags(s), ...s.command] }
-      : l;
   }
   opencodeMcp[name] = { type: "local", command: [l.command, ...l.args], enabled: Boolean(s.enabled) };
 }
@@ -71,7 +64,6 @@ const write = (rel, obj) => {
   console.log(`wrote ${rel}`);
 };
 write(".mcp.json", claude);
-write(".cursor/mcp.json", cursor);
 
 const ocPath = join(root, "opencode.json");
 const oc = existsSync(ocPath) ? JSON.parse(readFileSync(ocPath, "utf8")) : { $schema: "https://opencode.ai/config.json" };

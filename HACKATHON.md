@@ -91,75 +91,7 @@ The credit amounts are not published yet (the page shows "0 $").
 
 There are 8 tracks. Each track winner becomes a finalist. Every partner has a Discord channel (`#<partner>`).
 
-### 1. Open Innovation
-- **Prize:** qualification for the final
-- "Use the cutting-edge technology provided by our partners to build a product of your choice, and you might just leave with your startup's next MVP."
-
-### 2. Almedia: "Run Freecash for a Night" (⚠️ SUBJECT TO CHANGE)
-- **Prize:** Ray-Ban Meta AI Glasses · **Channel:** `#almedia`
-
-**The problem.** Freecash sits between players and game advertisers. Advertisers pay only when a player reaches a real milestone in their game, and Freecash passes most of that payment on to the player as a reward. Every second, Freecash must decide which games each player sees and how much to offer, without yet knowing whether past decisions paid off. The paying milestone arrives hours or days later, and most players never reach it. Budgets run out, games go viral and payouts change. Getting this right keeps both sides coming back.
-
-**Your goal.** Build a **decision service** that connects to Almedia's live simulated marketplace. For every arriving player it returns **which offers to show and the reward for each, within 50 ms**. It runs from **Saturday afternoon until the Sunday 14:00 deadline**, with time sped up.
-
-**Why this is hard**
-- **There is no dataset to fit.** Player preferences, how much a reward moves a player, and advertiser payouts are all hidden. You learn only by acting, and every mistake costs points that stay on the board.
-- **Feedback is delayed and mostly missing.** A payout arrives hours of sim time after the decision, or never. You keep deciding before you know whether you were right.
-- **The market changes overnight.** Organizers trigger live events, for example a budget running out at 23:00, a game going viral, or a payout dropping 40%. Anything tuned to Saturday breaks.
-- **Each decision has a 50 ms budget.** One LLM call per player is too slow and too expensive, so the intelligence has to be in how the strategy is built, not in each request.
-- **All teams share one market.** Advertiser budgets are split across all teams, so the best strategy depends on what the others do.
-
-**Provided:** API docs, a sandbox copy of the simulator with different settings to practise on, a random-strategy baseline already on the leaderboard, a live leaderboard, and Almedia engineers on site and on Discord all weekend.
-
-**Judging**
-- **60%:** final profit on the leaderboard, with a penalty for players who leave because they were underpaid or shown irrelevant games
-- **25%:** engineering, meaning service reliability over 20 hours and how the strategy adapted to each market event
-- **15%:** the write-up, covering what the team learned about the market and why the strategy works
-
-### 3. Arbio: "From Guest Problem to Fixed"
-- **Prize:** PlayStation 5 (max. 4) or cash equivalent · **Channel:** `#arbio` · **Contact:** Namanh Bui Vu (Product Engineer, Arbio)
-
-**Challenge.** Arbio rents out hundreds of furnished apartments across Europe to travellers and business guests. Guests write in when something is wrong. Many problems are simple and should be solved right away without a person. Others are not, and a person has to take over. That person reads the whole conversation, decides which tickets are needed, writes them, sends them to the teams who do the work (cleaning, maintenance, the local team on the ground), and then tracks all of them. This is slow, and the guest is still sitting in the apartment waiting.
-
-**Goal: three layers. Do one, two, or all three.**
-1. **Solve the guest problem without a person.** Voice or chat that handles the case end to end instead of only answering questions.
-2. **Help the person who takes over.** A widget that listens to the conversation while it is still going, suggests what to say, looks things up, and gives in-the-moment tips, so the guest-communication team answers better and faster.
-3. **Manage everything behind the problem.** A ticketing system that knows which team still has work to do, updates its own tickets when something new happens, and makes ownership obvious at every step.
-
-**UX counts as much as functionality.**
-
-**Why this is hard**
-- Arbio's data is good (apartments, reservations). What is missing is the knowledge of what to do in a case: which steps, which team, when to escalate, what to tell the guest. That knowledge lives in people's heads, so a system can know everything about a case and still not know the next move. **Building that knowledge is part of the work.** It can be an ontology, a rule set, a playbook, or whatever fits.
-- Tickets pile up and differ in scope. Some belong to one reservation, some to the apartment, and some span several. Things change while a ticket is open, and the ticket must change with them. The guest should know what is going on without hearing more than they need.
-
-**Provided:** mock data on units and reservations in the shape of Arbio's real data, plus example cases. **The rules for what to do are not included; those are yours to build.** Mentors who handle these cases every day are on site, and there is a Discord channel.
-
-**Judging:** technical complexity, user experience, creativity, and how well it actually works ("would we use it on Monday").
-
-### 4. Cortea: fraud investigation
-- Cortea is an AI-native audit platform.
-- **Prize:** "We Cooked, You Didn't Cook the Books": a fancy dinner on Cortea, an evening with the founders and engineers for the winning team · **Channel:** `#cortea`
-
-**One-liner:** Find who's behind the fraud, prove it, and get there with fewer sample requests.
-
-**The problem.** Fraud starts with people: a reason to cheat, an opportunity, and a way to justify it. Some cases are a few fake expenses; others are a much bigger scheme. AI can flag suspicious numbers, but an auditor needs to know who is responsible and what the evidence actually proves. Accusing the wrong person is not a small mistake.
-
-**Goal.** Build an **interactive investigation tool** an auditor can use to:
-- **Identify the people involved:** who is committing fraud, who isn't, and how severe each case is.
-- **Investigate and prove it:** search the records, follow leads, and inspect the evidence behind each accusation. Don't confuse suspicion with proof; **unsupported accusations count against you.**
-- **Find more with fewer requests:** choose which samples to request next instead of asking for everything.
-
-Cortea wants a working tool they can explore, not just a list of answers. Any stack is fine.
-
-**Why this is hard:** connecting people to transactions and messy documents, separating fraud from innocent anomalies, and choosing which lead is worth another sample request.
-
-**Provided (planned):** synthetic transaction data and company records, supporting documents through a **sample-request API**, documentation, and audit and engineering support from Cortea.
-
-**Judging**
-- **40%:** detection, severity and evidence. How many of the responsible people you identify, how well you assess severity, and whether the evidence holds up. **Wrongly accusing innocent people counts against you.**
-- **25%:** sampling efficiency. How much you uncover and how many sample requests it takes.
-- **20%:** the interactive tool and presentation. A working tool an auditor can use to investigate, inspect sources and understand results, shown clearly in a live presentation.
-- **15%:** creativity and wow factor. An original approach that makes the investigation more useful or compelling.
+Only **our track (5)** is kept here. The other tracks (Open Innovation, Almedia, Arbio, Cortea, F13, Qontext, Reonic) and the Gradium and Tavily side challenges were removed on Sat 28 Nov; git history has them.
 
 ### 5. Distil Labs: "Going Offline"
 - **Prize:** €2,500 · **Channel:** `#distil-labs` (also Slack)
@@ -246,40 +178,7 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 
 **Logistics:** organizers take one-on-one questions today until 18:00 and all day tomorrow (e.g. when mutators copy the teacher's blind spots). Use the **guest Wi-Fi**; it works better than the participant network.
 
-### 6. F13
-- **Prize:** €2,500 · **Channel:** `#f13`
-- No brief has been published yet. Ask in `#f13`.
-
-### 7. Qontext: "Brand as Software"
-- Qontext describes itself as the context repository for the AI-native company.
-- **Prize:** 2 g of gold per team member, plus a private art exhibition tour followed by dinner with the Qontext team (trip to Berlin included for those living outside Berlin)
-- **Channel:** `#qontext` (also on site and on Slack) · **Contacts:** Luis Limper; Nikita Kowalski (Co-founder and CPTO, Qontext)
-
-**One-liner:** Build the home for a company's brand and design system: the one place every agent reads before making anything the outside world will see, so that everything feels unmistakably like that company.
-
-**The problem.** When anyone can produce more, taste becomes the differentiator: a clear point of view that carries through every product, presentation, image and word. Today that taste often lives in people's heads or is not documented at all. That leaves them choosing between reviewing everything and watching the brand drift. A great system carries their judgment into the everyday 80% of work, so the whole company can create with quality and coherence. That frees builders to take the remaining 20% from good to great and make the moments that matter extraordinary.
-
-**Goal.** Build a platform that turns a company's brand into a living system that people can shape and agents can put to work. It should cover **three core areas**:
-1. **A home for the brand:** a workspace to manage logos, colors, typography, imagery, tone of voice, exemplary work and more. It should capture both the assets and the guidance that helps agents use them.
-2. **Onboarding:** a delightful, proactive, agent-driven experience that gets users to a strong, usable brand and design system, however much material they start with and however disorganized it is.
-3. **The brand in action:** make the system available wherever agents create. Decide how to deliver the right context (MCP, APIs, skills, or another approach) and how to check outputs, correct mistakes, and interact with and extend the system. **Demonstrate at least one concrete use case that produces work unmistakably belonging to the company.**
-
-**Why this is hard**
-- **Codifying taste.** Existing materials mix intentional brand decisions with shortcuts and mistakes. The system must work out what should carry forward and translate it into precise design instructions, from typographic hierarchy to animation easing. Agents have to infer and articulate a design language that users without design expertise may not know or be able to supply.
-- **Verifying quality.** Fonts and color codes can be checked precisely. Tone of voice, visual coherence and whether something feels right need judgment. How do you evaluate outputs reliably and recognize when a human needs to step in?
-- **Balancing flexibility and structure.** The data model must work for both a two-person startup and an enterprise with a complex brand. It should leave room for sophisticated creative choices while giving teams with no design expertise enough structure to reach a strong result.
-
-**Provided:** contacts on site, on Slack and on Discord, plus good vibes.
-
-**Judging:** technical execution 30%, creativity and wow factor 30%, relevance to the brief 20%, taste 20%, vibes 10%. (These are the published figures; they add up to 110%.)
-
-### 8. Reonic
-- **Prize:** €2,500 · **Channel:** `#reonic`
-- No brief has been published yet. Ask in `#reonic`.
-
----
-
-## Side challenges (5); teams from any track can enter
+## Side challenges we enter (any track can enter)
 
 ### Vonage: "Lock It Down with 2FA"
 - **Prize:** Divoom MiniToo Retro Pixel Bluetooth, plus $100 in Vonage API credits · **Channel:** `#vonage`
@@ -288,14 +187,6 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
   2. **Delivery:** the OTP or verification is sent to the user via a Vonage API
   3. **Verification:** your app checks the code the user enters
   4. **Result:** access is granted or denied based on the outcome
-
-### Gradium: "Best use of voice with Gradium"
-- **Prize:** €500 (gift voucher or cash, to be finalized), 1,000,000 Gradium credits, and a fast-track to the Gradium for Startups program ($2,000 value) · **Channel:** `#gradium`
-- Integrate **Gradium's realtime voice API** into your project: a voice agent, a voice for a game character, or an app that listens and talks back. Teams from any track can enter.
-- **Join the Gradium Discord to claim 100,000 free Gradium credits** and to get the full challenge guide.
-
-### Tavily: "Best use of Tavily"
-- **Channel:** `#tavily`. No further details have been published.
 
 ### Aikido: "Most Secure Build"
 - **Prize:** €1,000 · **Channel:** `#aikido`
@@ -313,17 +204,13 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 
 ## Open questions (resolve on site or on Discord, then update this file)
 
-- [ ] The full **Resources** list of partner technologies. Which ones count toward the 4? Does Aikido count (it did not in April)? Do track partners count (distil labs, the Qontext MCP, the F13 API, the Reonic API)?
+- [ ] The full **Resources** list of partner technologies. Which ones count toward the 4? Does Aikido count (it did not in April)? Does distil labs, as our track partner, count?
 - [ ] Google DeepMind: is it the same temporary Tier-3 account per person as in April (see Partners)? How big is the finalist "DeepMind credits" prize?
 - [ ] The Slack link (several track briefs mention Slack).
-- [ ] The F13 and Reonic briefs.
-- [ ] Cortea: sample-request API docs, and how evidence is scored.
 - [ ] Is the "competition opt-in" (Sun 14:00) a separate step from the project submission form?
 - [ ] Is Google Gemini on the Resources list? Our 4 partners without Aikido are distil labs, Gemini, ClickHouse and Vonage.
 - [ ] Read the full Resources list for any partner that fits tofu-redact better.
 - [ ] Google Cloud is now listed as a tool alongside Gemini (told to us on site, Sat 28 Nov). Do Gemini and Google Cloud count as **two** partners or one? How do we get credits?
-- [ ] Ask in `#qontext` whether teams outside the Qontext track can use its API or MCP.
-- [ ] Ask in `#f13` what F13 provides.
 - [ ] **Deadline conflict:** the distil labs briefing (Sat 28 Nov) gave "about Sun 19:30" from the on-screen countdown; the main hackathon deadline is Sun 14:00. Confirm with the organizers. Until then, plan for **14:00**.
 - [ ] distil labs says "start from the official repo `distil-labs/hackathon`". Is it fine to run its `hackathon.md` flow in a separate clone and keep our app in this repo?
 
@@ -336,4 +223,3 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 - **Pick at least 4 partner technologies on day 1**, and make each one carry real weight in the product rather than serve as a logo. Document them in the README, since the jury checks.
 - **The repo will be public.** Never commit secrets (use `.env` plus `.env.example`). Keep the repo clean in Aikido from the first commit so the "Most Secure Build" screenshot looks good.
 - **Distil Labs:** start the first training run early on Saturday (organizer advice). Keep a held-out test set and an eval script that compares the base model, the fine-tuned model and a cloud model.
-- **Almedia:** the service must stay up about 20 h (Sat afternoon to Sun 14:00). Host it somewhere that never sleeps, not on a laptop, and log every decision for the write-up.

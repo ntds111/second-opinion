@@ -3,9 +3,8 @@
 default:
     @just --list
 
-# One-time per clone: git hooks, MCP configs for every agent, Claude skill links
+# One-time per clone: MCP configs (Claude Code, opencode), Claude skill links
 setup:
-    git config core.hooksPath .githooks
     node scripts/mcp/sync.mjs
     bash scripts/skills/link-claude.sh
     @test -f .env || echo "Next: cp .env.example .env and fill in your keys (never commit .env)."
@@ -14,11 +13,11 @@ setup:
 doctor:
     bash scripts/setup/doctor.sh
 
-# Regenerate MCP configs (Claude Code, opencode, Cursor) from mcp/servers.json
+# Regenerate MCP configs (Claude Code, opencode) from mcp/servers.json
 mcp-sync:
     node scripts/mcp/sync.mjs
 
-# Enable an MCP server for all agents, e.g. `just mcp-enable clickhouse`
+# Enable an MCP server for all agents, e.g. `just mcp-enable aikido`
 mcp-enable name:
     node scripts/mcp/sync.mjs --enable {{name}}
 
