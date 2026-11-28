@@ -258,13 +258,59 @@ Cortea wants a working tool they can explore, not just a list of answers. Any st
 
 ## Our team
 
-- **Nurgul:** Data engineer (AWS, Terraform, CI/CD).
-- **Martin:** .
-- **Track interest:** Distil Labs (offline AI).
-- **Side-challenge goal:** **Aikido "Most Secure Build"**.
-- **Looking for:** 2–3 chill builders (ML/agents).
-- **Track decision:** _TBD_. Record it here after matchmaking (Sat 10:45).
-- **Teammates:** _TBD_. Add names, roles and skills here.
+Three people. Nobody has trained or evaluated an LLM before, and everyone wants to learn it.
+
+- **Nurgul:** data engineer. AWS, OpenTofu and Terraform, GitHub Actions, Python and SQL, data quality and testing.
+- **Shashwat:** platform and DevOps engineer. Terraform, Kubernetes, Helm, Prometheus and Grafana, CI/CD, AWS and GCP.
+- **Martynas:** senior frontend and product engineer. Vue, React, TypeScript, design systems, accessibility, streaming LLM UIs.
+- **Track decision:** **Distil Labs: "Going Offline"**.
+- **Side-challenge goals:** **Aikido "Most Secure Build"**, Vonage 2FA, ClickHouse.
+
+---
+
+## Our project: tofu-redact
+
+> A two-minute read for the team. The full plan is in [PLAN.md](PLAN.md).
+
+**Problem.** When infrastructure changes run in CI (`tofu plan`, `tofu apply`), the output often contains passwords, API keys, database URLs and internal server names. That output gets pasted into PR comments, Slack and AI tools, which is a leak.
+
+**Why existing tools aren't enough.** Regex tools like tfmask and Betterleaks catch secrets with a fixed shape (`AKIA...` keys, `password = ...`). They miss secrets that only context reveals: a password inside an error message, an internal hostname, a password with an unusual variable name. They also wrongly mask harmless look-alikes like hashes and IDs.
+
+**Our solution.** A step in the CI pipeline that redacts this output **offline**, before anyone sees it.
+1. Regex and Betterleaks catch the obvious secrets.
+2. Our small AI model (~1B, trained with distil labs, running locally) catches the context-dependent ones.
+3. Every finding is replaced with a placeholder like `[PASSWORD_1]`. Only the clean version is posted.
+4. Stats go to a local ClickHouse. Revealing an original value needs a Vonage phone code.
+
+**How we win.** A results table on 50 unseen examples comparing regex alone, the untrained model, our trained model, and regex plus model. The goal: regex plus model leaks clearly less, with few false alarms.
+
+**Who does what** (proposed; change it if it doesn't fit)
+
+Each person owns one ML stage (to learn it in depth) and one engineering lane (where they're already strong).
+
+| Person | ML stage (learn deeply) | Engineering lane |
+|---|---|---|
+| **Shashwat** | **Training:** `job_description.md`, 30–50 seed examples, distil labs runs, download the GGUF, Ollama Modelfile | `detect.py` (Ollama client), GitHub Action, small OpenTofu demo in `infra/`, Aikido scan |
+| **Nurgul** | **Evaluation:** 50 held-out test examples in `data/test/`, `eval/run_eval.py`, the results table | CLI, chunker, regex and Betterleaks, redaction, ClickHouse stats, tests |
+| **Martynas** | **Training buddy and error analysis:** pairs with Shashwat on run 1, builds a side-by-side view of where each method leaks or over-masks | Web UI, Vonage reveal, README, 2-minute video |
+
+**Keeping the test honest**
+- Nurgul writes the test set alone. Shashwat and Martynas don't open `data/test/`, and nobody puts it in training.
+- Nurgul doesn't read the seed examples until the results table is done.
+- Agents follow the same rule: don't paste test examples into a prompt that also writes seeds.
+
+**How we all learn every stage**
+- **Kickoff, 30 min, all three:** read the distil labs quickstart together and agree on the labels (`PASSWORD`, `HOSTNAME`, ...) and the output format. Everyone needs this.
+- **Show-and-tell, 15 min each:** Shashwat walks through the training run, Nurgul through the eval metrics (leak rate, false alarms), Martynas through the error view.
+- **Error analysis, Sat evening, all three:** go through the model's misses together and decide what goes into training run 2. This is where most of the learning happens.
+
+**Timeline**
+- Start training as early as possible. Build against the untrained model until the trained one is ready, then swap it in.
+- **Sat night:** results table done.
+- **Sun morning:** polish, Aikido security scan, video.
+- **Sun 14:00:** submitted.
+
+**Rules.** Fake data only, no real secrets, nothing committed with keys.
 
 ---
 
