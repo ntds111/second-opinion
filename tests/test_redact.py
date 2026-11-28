@@ -158,6 +158,51 @@ def test_tfstate_with_go_style_escapes():
     assert "u003c" not in res.output
 
 
+def test_sweep_replaces_only_whole_values():
+    value = _j("demo-sweep", "-value-123")
+    redactor = Redactor()
+    redactor.table.register(value, "PASSWORD")
+    res = redactor.redact_text(f"embedded x{value}y and whole {value}\n", "t.md")
+    assert f"x{value}y" in res.output  # not a value boundary: no rename inside a longer word
+    assert res.output.count("[PASSWORD_1]") == 1
+
+
+def test_tfstate_keys_and_identifiers_are_never_redacted():
+    smtp_password = _j("demo-smtp-", "secret-111")
+    db_password = _j("demo-db-", "secret-222")
+    state = {
+        "terraform_version": "1.13.9",
+        "lineage": "x",
+        "resources": [
+            {
+                "type": "aws_db_instance",
+                "instances": [
+                    {
+                        "attributes": {
+                            "ses_smtp_password_v4": smtp_password,
+                            "password": db_password,
+                        }
+                    }
+                ],
+            }
+        ],
+    }
+
+    def detect(chunk):
+        if '"password"' in chunk:
+            return [{"text": "password", "type": "PASSWORD"}]
+        return []
+
+    res = Redactor(detect).redact_text(json.dumps(state), "client.tfstate")
+    out = json.loads(res.output)
+    attrs = out["resources"][0]["instances"][0]["attributes"]
+    assert "ses_smtp_password_v4" in attrs and "password" in attrs  # keys are syntax, not data
+    assert attrs["ses_smtp_password_v4"] != smtp_password
+    assert attrs["password"] != db_password
+    assert smtp_password not in res.output and db_password not in res.output
+    assert res.dropped_entities >= 1
+
+
 def test_detect_failure_masks_the_chunk_fail_closed():
     def broken(chunk):
         raise ConnectionError("llama-server down")
@@ -175,7 +220,7 @@ def test_detect_failure_in_json_keeps_json_valid():
     text = json.dumps({"name": "web", "note": TICKET_SENTENCE_PW}, indent=2)
     res = Redactor(broken).redact_text(text, "x.json")
     assert TICKET_SENTENCE_PW not in res.output and "web" not in res.output
-    assert json.loads(res.output) == {"[REDACTED]": "[REDACTED]"}  # keys masked too: still JSON
+    assert json.loads(res.output) == {"name": "[REDACTED]", "note": "[REDACTED]"}  # keys kept
 
 
 def test_detect_returning_non_list_is_a_failure():

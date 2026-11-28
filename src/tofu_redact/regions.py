@@ -29,13 +29,22 @@ _HEREDOC = re.compile(r"<<(-?)([A-Za-z_][\w-]*)[ \t]*\r?\n")
 
 
 def json_regions(text: str) -> list[Region]:
-    """String literal contents of a valid JSON document (keys included)."""
+    """String literal contents of a valid JSON document, except object keys.
+
+    Keys are syntax, not data: redacting them would rename fields (e.g. `password` inside
+    `ses_smtp_password_v4`), so they stay in the part of the file we never edit.
+    """
     json.loads(text)  # raises ValueError if not JSON
-    return [
-        Region(m.start() + 1, m.end() - 1, "string")
-        for m in JSON_STRING.finditer(text)
-        if m.end() - m.start() > 2
-    ]
+    matches = [m for m in JSON_STRING.finditer(text) if m.end() - m.start() > 2]
+    regions: list[Region] = []
+    for m in matches:
+        after = m.end()
+        while after < len(text) and text[after].isspace():
+            after += 1
+        if after < len(text) and text[after] == ":":  # a key, followed by its value
+            continue
+        regions.append(Region(m.start() + 1, m.end() - 1, "string"))
+    return regions
 
 
 # --- HCL ------------------------------------------------------------------------------------------

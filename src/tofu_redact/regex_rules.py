@@ -395,3 +395,17 @@ def tfstate_spans(text: str) -> list[Span]:
 def find_spans(text: str) -> list[Span]:
     """The pattern finder for one (already hidden-Unicode-stripped) file."""
     return pattern_spans(text) + tfstate_spans(text)
+
+
+def find(chunk: str) -> list[dict[str, str]]:
+    """Pattern findings in the shared detect() shape: [{"text": ..., "type": ...}].
+
+    Used by the eval on single chunks. Findings are in order of first appearance and each value
+    is listed once, so a value matched by two rules is not counted twice.
+    """
+    found: dict[str, str] = {}
+    for sp in sorted(find_spans(chunk), key=lambda s: s.start):
+        value = chunk[sp.start : sp.end]
+        if value:
+            found.setdefault(value, sp.type)
+    return [{"text": value, "type": type_} for value, type_ in found.items()]

@@ -14,6 +14,7 @@ from engagement import (
 )
 
 from tofu_redact.regex_rules import (
+    find,
     find_spans,
     strip_hidden_json_escapes,
     strip_hidden_unicode,
@@ -31,6 +32,13 @@ STRIPE = _j("sk_", "test_", "FAKEdemo0000000000")
 
 def found(text: str) -> set[tuple[str, str]]:
     return {(text[s.start : s.end], s.type) for s in find_spans(text)}
+
+
+def test_find_has_the_shared_detect_shape():
+    text = f'db_password = "{DB_PASSWORD}"\n'
+    results = find(text)
+    assert {"text": DB_PASSWORD, "type": "PASSWORD"} in results
+    assert all(set(e) == {"text", "type"} for e in results)
 
 
 @pytest.mark.parametrize(

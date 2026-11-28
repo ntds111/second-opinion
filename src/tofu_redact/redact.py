@@ -184,9 +184,40 @@ def _trim(text: str, span: Span) -> Span | None:
     return Span(s, e, span.type, span.source) if s < e else None
 
 
+_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
+
+
+def _is_name_only(text: str, start: int, end: int) -> bool:
+    """True when the match is a bare key or identifier, not a value to redact.
+
+    Covers `password = ...`, `"password": ...` and `var.password`. A value that happens to be
+    a word (e.g. `password = supersecret`) stays: it is not followed by `=`, `:` or preceded by `.`.
+    """
+    value = text[start:end]
+    if not _NAME.fullmatch(value):
+        return False
+    before = text[start - 1] if start > 0 else ""
+    after = text[end] if end < len(text) else ""
+    if before == "_" or before.isalnum() or after == "_" or after.isalnum():
+        return False  # part of a longer token, e.g. ses_smtp_password_v4
+    if before == ".":
+        return True
+    if before == '"' and after == '"':  # a quoted JSON key: "password":
+        j = end + 1
+        while j < len(text) and text[j].isspace():
+            j += 1
+        if j < len(text) and text[j] == ":":
+            return True
+    j = end
+    while j < len(text) and text[j].isspace():
+        j += 1
+    return j < len(text) and text[j] in ":="
+
+
 def _model_spans(chunk: Chunk, detect_fn: DetectFn) -> tuple[list[Span], int]:
     """Spans for the model's entities. Re-checks the guard from data/labels.md: an entity must be
-    an exact substring of the chunk with one of the 6 types, else it is dropped."""
+    an exact substring of the chunk with one of the 6 types, else it is dropped. Key names and
+    identifiers are dropped too: they are syntax, not secrets."""
     result = detect_fn(chunk.text)
     if not isinstance(result, list):
         raise TypeError("detect() must return a list")
@@ -203,8 +234,11 @@ def _model_spans(chunk: Chunk, detect_fn: DetectFn) -> tuple[list[Span], int]:
             dropped += 1
             continue
         while idx >= 0:
-            start = chunk.offset + idx
-            spans.append(Span(start, start + len(text), str(type_), "model"))
+            if _is_name_only(chunk.text, idx, idx + len(text)):
+                dropped += 1
+            else:
+                start = chunk.offset + idx
+                spans.append(Span(start, start + len(text), str(type_), "model"))
             idx = chunk.text.find(text, idx + len(text))
     return spans, dropped
 
@@ -419,7 +453,11 @@ class Redactor:
             self._register(work)
         values = self.table.sweep_values()
         sweep = (
-            re.compile("|".join(re.escape(v) for v in sorted(values, key=len, reverse=True)))
+            re.compile(
+                r"(?<![A-Za-z0-9_])(?:"
+                + "|".join(re.escape(v) for v in sorted(values, key=len, reverse=True))
+                + r")(?![A-Za-z0-9_])"
+            )
             if values
             else None
         )
