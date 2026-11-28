@@ -55,7 +55,7 @@ We're building a project at **Big Berlin Hack 2026** in Berlin, Sat 28 – Sun 2
 ## Working in parallel (two humans, several agents each)
 - **One agent = one git worktree = one `<name>/` branch.** Agents never edit the human's main checkout. Setup: docs/PROMPTS.md.
 - **Stay in your lane.** Touch only the paths your role owns (PLAN.md section 0), and never the other person's branches or `model/tofu-redact-detector-<other>/`.
-- **The shared contract** (`data/labels.md`, `model/shared/`, `data/test.jsonl`, the `detect()` interface) changes only through a PR both humans approve.
+- **The shared contract** (`data/labels.md`, `model/shared/`, the frozen test sets `data/test-<name>.jsonl` and the submitted `data/test.jsonl`, the `detect()` interface) changes only through a PR both humans approve.
 - Agent PRs go into `<name>/main`; only a pick winner goes into `main`. Rebase before opening a PR. Humans merge, one PR at a time.
 - After Pick 1, partner integrations are GitHub issues on `main`; **the issue assignee is the lock**.
 - Post a one-line status when you finish or get blocked: `just notify "..."`.
