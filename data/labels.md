@@ -1,6 +1,6 @@
 # Labels and output format
 
-> **Draft for the M0 kickoff.** Agreed by: [ ] Nurgul [ ] Shashwat. Once both boxes are ticked, this file
+> **Agreed at the M0 kickoff (Sat 28 Nov 2026, verbally).** Agreed by: [x] Nurgul [x] Shashwat. This file
 > wins over PLAN.md section 5. It is part of the shared contract (PLAN.md section 0): change it only through
 > a PR both of us approve.
 
