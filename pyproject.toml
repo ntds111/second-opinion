@@ -32,6 +32,8 @@ exclude-newer = "2026-11-14T00:00:00Z"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Third-party distil labs scripts, kept byte-for-byte unmodified.
+extend-exclude = ["model/tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "SIM"]
