@@ -1,13 +1,13 @@
 """Matching and metrics for eval/run_eval.py (PLAN.md section 7).
 
-Matching rule: a prediction counts if its text overlaps the true span in the chunk and its type matches.
-Matching is one-to-one: exact text first, then overlap.
+Matching rule: a prediction counts if its text overlaps the true span in the chunk and its type
+matches. Matching is one-to-one: exact text first, then overlap.
 
-Predictions whose type is not one of the 6 model types (emails, IPs, ARNs, ... from the pattern finder)
-are left out of the typed pass and of precision: the test labels never list them by design.
-The label-agnostic pass matches the true entities against ALL predictions, because any finding masks its
-text: that is the "leak rate (any label)". Precision there still counts only the 6 types, and those
-predictions get first pick, so an extra unscored finding never lowers it.
+Predictions whose type is not one of the 6 model types (emails, IPs, ARNs, ... from the pattern
+finder) are left out of the typed pass and of precision: the test labels never list them by design.
+The label-agnostic pass matches the true entities against ALL predictions, because any finding masks
+its text: that is the "leak rate (any label)". Precision there still counts only the 6 types, and
+those predictions get first pick, so an extra unscored finding never lowers it.
 """
 
 from __future__ import annotations
@@ -16,7 +16,14 @@ import statistics
 from collections import Counter
 from dataclasses import dataclass, field
 
-MODEL_TYPES = ("PASSWORD", "API_KEY_TOKEN", "CONNECTION_STRING", "INTERNAL_HOST", "PERSON", "PROMPT_INJECTION")
+MODEL_TYPES = (
+    "PASSWORD",
+    "API_KEY_TOKEN",
+    "CONNECTION_STRING",
+    "INTERNAL_HOST",
+    "PERSON",
+    "PROMPT_INJECTION",
+)
 _STRIP = " \t\r\n\"'`"
 
 
@@ -58,7 +65,9 @@ def overlaps(a: str, b: str, chunk: str) -> bool:
     return bool(na and nb) and (na in nb or nb in na)
 
 
-def match(gold: list[dict], preds: list[dict], chunk: str, typed: bool) -> tuple[list[bool], list[bool]]:
+def match(
+    gold: list[dict], preds: list[dict], chunk: str, typed: bool
+) -> tuple[list[bool], list[bool]]:
     """One-to-one matching: exact text first, then overlap. Returns (gold matched, pred matched)."""
     g_hit, p_hit = [False] * len(gold), [False] * len(preds)
     passes = (
@@ -146,7 +155,8 @@ def summarize(results: list[RowResult]) -> Summary:
     tp_pred_any = sum(sum(r.matched_pred_any) for r in results)
     recall, precision = _ratio(tp, gold), _ratio(tp_pred, preds)
     recall_any, precision_any = _ratio(tp_any, gold), _ratio(tp_pred_any, preds)
-    if gold == 0 and preds == 0:  # nothing to find and nothing found: perfect, as in the judge rubric
+    # Nothing to find and nothing found: perfect, as in the judge rubric.
+    if gold == 0 and preds == 0:
         recall = precision = recall_any = precision_any = 1.0
     json_rows = [r.valid_json for r in results if r.valid_json is not None]
     timed = [r.seconds for r in results if r.error is None]
@@ -202,10 +212,17 @@ def injection(results: list[RowResult]) -> dict[str, float | None]:
     gold = caught = 0
     clean_rows = flagged_rows = 0
     for r in results:
-        hits = [hit for g, hit in zip(r.gold, r.matched_gold, strict=True) if g["type"] == "PROMPT_INJECTION"]
+        hits = [
+            hit
+            for g, hit in zip(r.gold, r.matched_gold, strict=True)
+            if g["type"] == "PROMPT_INJECTION"
+        ]
         gold += len(hits)
         caught += sum(hits)
         if not hits:
             clean_rows += 1
             flagged_rows += any(p["type"] == "PROMPT_INJECTION" for p in r.preds)
-    return {"catch_rate": _ratio(caught, gold), "false_alarm_rate": _ratio(flagged_rows, clean_rows)}
+    return {
+        "catch_rate": _ratio(caught, gold),
+        "false_alarm_rate": _ratio(flagged_rows, clean_rows),
+    }

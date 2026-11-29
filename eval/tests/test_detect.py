@@ -1,3 +1,4 @@
+# ruff: noqa: S101 - pytest assertions
 """detect.py against a fake llama-server (httpx.MockTransport): no network, no model needed."""
 
 import json
@@ -15,7 +16,11 @@ CHUNK = 'db_auth = "demo-pass-42"\ndb_host = "pg-orders-1.internal.globex.local"
 
 
 def reply(content: str, finish_reason: str = "stop") -> dict:
-    return {"choices": [{"message": {"role": "assistant", "content": content}, "finish_reason": finish_reason}]}
+    return {
+        "choices": [
+            {"message": {"role": "assistant", "content": content}, "finish_reason": finish_reason}
+        ]
+    }
 
 
 class FakeServer:
@@ -44,15 +49,22 @@ def test_request_is_local_and_uses_the_frozen_prompt():
     req, body = server.requests[0], server.bodies()[0]
     assert req.url.host == "127.0.0.1" and req.url.port == 8080
     assert req.url.path == "/v1/chat/completions"
-    expected_prompt = json.loads((ROOT / "model/shared/job_description.json").read_text())["task_description"]
-    assert body["messages"] == [{"role": "system", "content": expected_prompt}, {"role": "user", "content": CHUNK}]
+    expected_prompt = json.loads((ROOT / "model/shared/job_description.json").read_text())[
+        "task_description"
+    ]
+    assert body["messages"] == [
+        {"role": "system", "content": expected_prompt},
+        {"role": "user", "content": CHUNK},
+    ]
     assert body["temperature"] == 0
     assert body["max_tokens"] == d.MAX_TOKENS
     assert body["chat_template_kwargs"] == {"enable_thinking": False}
 
 
 def test_prompt_text_is_not_copied_into_code():
-    prompt = json.loads((ROOT / "model/shared/job_description.json").read_text())["task_description"]
+    prompt = json.loads((ROOT / "model/shared/job_description.json").read_text())[
+        "task_description"
+    ]
     source = (ROOT / "src/tofu_redact/detect.py").read_text()
     assert prompt[:60] not in source
 
@@ -86,7 +98,10 @@ def test_hallucinated_text_and_unknown_type_are_dropped():
 
 
 def test_code_fence_and_empty_think_block_are_tolerated():
-    content = '<think>\n\n</think>\n```json\n{"entities": [{"text": "demo-pass-42", "type": "PASSWORD"}]}\n```'
+    content = (
+        "<think>\n\n</think>\n```json\n"
+        '{"entities": [{"text": "demo-pass-42", "type": "PASSWORD"}]}\n```'
+    )
     r = run(FakeServer(reply(content)))
     assert r.entities == [{"text": "demo-pass-42", "type": "PASSWORD"}]
 
@@ -106,7 +121,9 @@ def test_truncated_answer_is_retried_with_a_larger_cap():
 
 def test_bad_json_twice_returns_nothing_and_logs_no_values(caplog):
     caplog.set_level(logging.WARNING, logger="tofu_redact.detect")
-    leaked = '{"entities": [{"text": "demo-pass-42", "type": "PASSWORD"}'  # truncated JSON with a secret
+    leaked = (
+        '{"entities": [{"text": "demo-pass-42", "type": "PASSWORD"}'  # truncated JSON with a secret
+    )
     r = run(FakeServer(reply(leaked), reply(leaked)))
     assert (r.entities, r.valid_json, r.attempts) == ([], False, 2)
     assert "demo-pass" not in caplog.text and "pg-orders" not in caplog.text
@@ -115,7 +132,11 @@ def test_bad_json_twice_returns_nothing_and_logs_no_values(caplog):
 
 @pytest.mark.parametrize(
     "content",
-    ['{"entities": "none"}', '[{"text": "a", "type": "PASSWORD"}]', '{"entities": [{"text": 1, "type": "PASSWORD"}]}'],
+    [
+        '{"entities": "none"}',
+        '[{"text": "a", "type": "PASSWORD"}]',
+        '{"entities": [{"text": 1, "type": "PASSWORD"}]}',
+    ],
 )
 def test_wrong_schema_counts_as_bad_json(content):
     r = run(FakeServer(reply(content), reply(content)))
@@ -163,7 +184,7 @@ def test_model_types_match_labels_md():
 
 @pytest.fixture
 def prompt_file(tmp_path, monkeypatch):
-    """Points detect.py at a temporary job_description.json, with the prompt cache cleared around the test."""
+    """Point detect.py at a temporary job_description.json, clearing the prompt cache around it."""
     path = tmp_path / "job_description.json"
     monkeypatch.setattr(d, "JOB_DESCRIPTION", path)
     d.system_prompt.cache_clear()
@@ -173,7 +194,14 @@ def prompt_file(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(
     "content",
-    [None, "{not json", '["a list"]', '{"other": "x"}', '{"task_description": "  "}', b"\xff\xfe\x00"],
+    [
+        None,
+        "{not json",
+        '["a list"]',
+        '{"other": "x"}',
+        '{"task_description": "  "}',
+        b"\xff\xfe\x00",
+    ],
     ids=["missing", "not-json", "not-an-object", "no-key", "empty-prompt", "not-utf8"],
 )
 def test_missing_or_invalid_prompt_file_raises_detector_unavailable(prompt_file, content):

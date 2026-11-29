@@ -1,3 +1,4 @@
+# ruff: noqa: S101, S108 - pytest assertions and a deliberately unused fake path
 """Detector wiring: the Betterleaks CLI call and its report parsing (no real scanner needed)."""
 
 import json
