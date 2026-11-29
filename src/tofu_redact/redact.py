@@ -6,7 +6,7 @@ import json
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tofu_redact.regex_rules import Span, find_regex_spans
+from tofu_redact.regex_rules import HIDDEN_UNICODE_RE, Span, find_regex_spans
 
 
 @dataclass(frozen=True)
@@ -65,6 +65,8 @@ class RedactionSession:
     def record(self, file: str, match: MatchedSpan) -> None:
         if match.type == "HIDDEN_UNICODE":
             self.hidden_unicode_stripped += 1
+        elif match.type == "PROMPT_INJECTION" and HIDDEN_UNICODE_RE.search(match.text):
+            self.hidden_unicode_stripped += len(HIDDEN_UNICODE_RE.findall(match.text))
         self.findings_by_file.setdefault(file, Counter())[match.type] += 1
         self.findings_by_detector[match.detector] += 1
 
@@ -138,10 +140,17 @@ def merge_spans(
             )
             continue
 
-        # If a CONNECTION_STRING model span strictly covers smaller regex spans,
-        # replace only when every covered regex span sits inside [m.start, m.end).
+        # If CONNECTION_STRING or PROMPT_INJECTION strictly covers smaller inner regex spans
+        # (including HIDDEN_UNICODE inside PROMPT_INJECTION), replace them so the full
+        # credential URI or injection phrase is masked cleanly without leaking surrounding text.
         if m.type == "CONNECTION_STRING" and all(
             c.start >= m.start and c.end <= m.end and c.type != "HIDDEN_UNICODE" for c in overlaps
+        ):
+            for c in overlaps:
+                chosen.remove(c)
+            chosen.append(m)
+        elif m.type == "PROMPT_INJECTION" and all(
+            c.start >= m.start and c.end <= m.end for c in overlaps
         ):
             for c in overlaps:
                 chosen.remove(c)
