@@ -1,0 +1,75 @@
+2026-11-29 00:28:07Z WARNING  train: 3 rows got the job description's system prompt in place of their own (base.variable_system_prompt is false)
+2026-11-29 00:28:07Z WARNING  test: 150 rows got the job description's system prompt in place of their own (base.variable_system_prompt is false)
+2026-11-29 00:28:07Z INFO     train: 3 rows give 3 turn-by-turn examples.
+2026-11-29 00:28:07Z INFO     test: 150 rows give 150 turn-by-turn examples.
+2026/11/29 00:28:07 INFO mlflow.tracking.fluent: Experiment with name '82e32a36-3497-46c4-8ff3-e910c15e8cda' does not exist. Creating a new experiment.
+2026-11-29 00:28:08Z INFO     Dedup: 0 unique traces
+2026-11-29 00:28:08Z WARNING  The dataset has no traces, generating without context.
+2026-11-29 00:28:08Z INFO     Generating 1500 synthetic train rows for question-answering from 3 examples and 0 context traces; 0 traces remain in the dataset.
+2026-11-29 00:28:08Z INFO     Storing intermediate base/valid generation batches in /tmp/tmp3wqjgeqd/output/intermediate
+2026-11-29 00:28:38Z INFO     Synthetic example LLM validation: 53/59 accepted
+2026-11-29 00:28:38Z INFO     Iteration 0, generated 53 examples.
+2026-11-29 00:29:03Z INFO     Synthetic example LLM validation: 45/51 accepted
+2026-11-29 00:29:03Z INFO     Iteration 1, generated 98 examples.
+2026-11-29 00:29:33Z INFO     Synthetic example LLM validation: 45/56 accepted
+2026-11-29 00:29:33Z INFO     Iteration 2, generated 143 examples.
+2026-11-29 00:30:13Z INFO     Synthetic example LLM validation: 61/73 accepted
+2026-11-29 00:30:13Z INFO     Iteration 3, generated 204 examples.
+2026-11-29 00:30:43Z INFO     Synthetic example LLM validation: 47/56 accepted
+2026-11-29 00:30:43Z INFO     Iteration 4, generated 251 examples.
+2026-11-29 00:31:10Z INFO     Synthetic example LLM validation: 44/52 accepted
+2026-11-29 00:31:10Z INFO     Iteration 5, generated 295 examples.
+2026-11-29 00:31:37Z INFO     Synthetic example LLM validation: 59/69 accepted
+2026-11-29 00:31:37Z INFO     Iteration 6, generated 354 examples.
+2026-11-29 00:32:05Z INFO     Synthetic example LLM validation: 37/44 accepted
+2026-11-29 00:32:05Z INFO     Iteration 7, generated 391 examples.
+2026-11-29 00:32:35Z INFO     Synthetic example LLM validation: 43/52 accepted
+2026-11-29 00:32:35Z INFO     Iteration 8, generated 434 examples.
+2026-11-29 00:33:03Z INFO     Synthetic example LLM validation: 41/47 accepted
+2026-11-29 00:33:03Z INFO     Iteration 9, generated 475 examples.
+2026-11-29 00:33:27Z INFO     Synthetic example LLM validation: 53/59 accepted
+2026-11-29 00:33:27Z INFO     Iteration 10, generated 528 examples.
+2026-11-29 00:33:52Z INFO     Synthetic example LLM validation: 44/55 accepted
+2026-11-29 00:33:52Z INFO     Iteration 11, generated 572 examples.
+2026-11-29 00:34:20Z INFO     Synthetic example LLM validation: 56/68 accepted
+2026-11-29 00:34:20Z INFO     Iteration 12, generated 628 examples.
+2026-11-29 00:34:54Z INFO     Synthetic example LLM validation: 54/64 accepted
+2026-11-29 00:34:54Z INFO     Iteration 13, generated 682 examples.
+2026-11-29 00:35:21Z INFO     Synthetic example LLM validation: 54/59 accepted
+2026-11-29 00:35:21Z INFO     Iteration 14, generated 736 examples.
+2026-11-29 00:35:49Z INFO     Synthetic example LLM validation: 34/36 accepted
+2026-11-29 00:35:49Z INFO     Iteration 15, generated 770 examples.
+2026-11-29 00:36:20Z INFO     Synthetic example LLM validation: 53/64 accepted
+2026-11-29 00:36:20Z INFO     Iteration 16, generated 823 examples.
+2026-11-29 00:36:47Z INFO     Synthetic example LLM validation: 35/44 accepted
+2026-11-29 00:36:47Z INFO     Iteration 17, generated 858 examples.
+2026-11-29 00:37:25Z INFO     Synthetic example LLM validation: 64/80 accepted
+2026-11-29 00:37:25Z INFO     Iteration 18, generated 922 examples.
+2026-11-29 00:37:49Z INFO     Synthetic example LLM validation: 39/48 accepted
+2026-11-29 00:37:49Z INFO     Iteration 19, generated 961 examples.
+2026-11-29 00:38:19Z INFO     Synthetic example LLM validation: 65/79 accepted
+2026-11-29 00:38:19Z INFO     Iteration 20, generated 1026 examples.
+2026-11-29 00:39:01Z INFO     Synthetic example LLM validation: 48/60 accepted
+2026-11-29 00:39:01Z INFO     Iteration 21, generated 1074 examples.
+2026-11-29 00:39:29Z INFO     Synthetic example LLM validation: 50/60 accepted
+2026-11-29 00:39:29Z INFO     Iteration 22, generated 1124 examples.
+2026-11-29 00:39:50Z INFO     Retrying request to /chat/completions in 0.470486 seconds
+2026-11-29 00:40:02Z INFO     Synthetic example LLM validation: 52/59 accepted
+2026-11-29 00:40:02Z INFO     Iteration 23, generated 1176 examples.
+2026-11-29 00:40:39Z INFO     Synthetic example LLM validation: 35/39 accepted
+2026-11-29 00:40:39Z INFO     Iteration 24, generated 1211 examples.
+2026-11-29 00:41:10Z INFO     Synthetic example LLM validation: 54/68 accepted
+2026-11-29 00:41:10Z INFO     Iteration 25, generated 1265 examples.
+2026-11-29 00:41:38Z INFO     Synthetic example LLM validation: 49/55 accepted
+2026-11-29 00:41:38Z INFO     Iteration 26, generated 1314 examples.
+2026-11-29 00:42:08Z INFO     Synthetic example LLM validation: 43/47 accepted
+2026-11-29 00:42:08Z INFO     Iteration 27, generated 1357 examples.
+2026-11-29 00:42:35Z INFO     Synthetic example LLM validation: 56/64 accepted
+2026-11-29 00:42:35Z INFO     Iteration 28, generated 1413 examples.
+2026-11-29 00:43:00Z INFO     Synthetic example LLM validation: 40/48 accepted
+2026-11-29 00:43:00Z INFO     Iteration 29, generated 1453 examples.
+2026-11-29 00:43:28Z INFO     Synthetic example LLM validation: 51/60 accepted
+2026-11-29 00:43:28Z INFO     Iteration 30, generated 1504 examples.
+2026-11-29 00:43:29Z INFO     Synthetic data generation complete.
+/usr/local/lib/python3.13/site-packages/google_crc32c/__init__.py:32: RuntimeWarning: As the c extension couldn't be imported, `google-crc32c` is using a pure python implementation that is significantly slower. If possible, please configure a c build environment and compile the extension
+  warnings.warn(_SLOW_CRC32C_WARNING, RuntimeWarning)

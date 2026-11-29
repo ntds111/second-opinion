@@ -1,0 +1,8 @@
+{
+  "id": "f759eab1-41bd-47a1-8b4f-1e02295aa7ce",
+  "created_at": "2026-11-29T00:47:29.456148Z",
+  "operation": "direct_upload",
+  "parent_prepared_traces_id": null,
+  "parent_dataset_id": null,
+  "status": "JOB_SUCCESS"
+}
