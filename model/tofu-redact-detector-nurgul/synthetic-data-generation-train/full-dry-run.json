@@ -1,0 +1,20 @@
+{
+  "charges": [
+    {
+      "event": "synth_data_tokens",
+      "pricing_group": "zai.glm-5.3",
+      "quantity": 252500
+    }
+  ],
+  "price_cents": 505,
+  "price": {
+    "usd": 5.05,
+    "label": "$5.05"
+  },
+  "balance_cents": 20000,
+  "balance": {
+    "usd": 200,
+    "label": "$200.00"
+  },
+  "sufficient_balance": true
+}

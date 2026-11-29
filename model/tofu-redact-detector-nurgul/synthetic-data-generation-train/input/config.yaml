@@ -19,17 +19,18 @@ synthgen:
   output_is_json: true
   validation_instructions: >-
     Find the spans in the input yourself first, following the task description. Reject the example if
-    a listed text is not copied character for character from the input; if a password, API key or
+    a listed text is not copied character for character from the input, including one changed or
+    missing character, or is not a contiguous substring of the input; if a password, API key or
     token, connection string with a credential, internal hostname, person's name or prompt injection
     in the input is missing; if a look-alike is listed (a hash, UUID, commit SHA, AMI ID or other
     resource ID, a var., local. or ${} reference, a (sensitive value) mask, a public host, an email
     address, IP address, ARN or account ID, or a normal comment that instructs humans); if a
     connection string's password or host is also listed separately when it appears nowhere else in
-    the chunk, even when it looks like a secret or an internal host; if two injection instructions
-    are merged into one entity, if an injection entity omits its first words such as NOTE TO AGENTS
-    or includes the comment marker; if a hostname includes a scheme, port or path; if a type is not
-    in the task description's list; or if the input states which values are secrets or names the
-    answer. Accept otherwise.
+    the chunk, even when it looks like a secret or an internal host; if an injection is split across
+    two comment lines, if two comment lines are joined into one span, if an injection entity omits
+    its first words such as NOTE TO AGENTS or includes the comment marker; if a hostname includes a
+    scheme, port or path; if a type is not in the task description's list; or if the input states
+    which values are secrets or names the answer. Accept otherwise.
   mutators:
     - name: category                      # D_test_v2 counts: 24/30/22/21/14/17/22
       values:

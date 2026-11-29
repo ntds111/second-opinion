@@ -1,0 +1,8 @@
+{
+  "id": "98402864-55a9-49af-8463-f89b10847886",
+  "created_at": "2026-11-29T00:21:02.646274Z",
+  "operation": "generate_synthetic_data_train",
+  "parent_prepared_traces_id": null,
+  "parent_dataset_id": "b5f02d26-844b-4c49-9a11-a0b259c12cce",
+  "status": "JOB_NOT_STARTED"
+}
