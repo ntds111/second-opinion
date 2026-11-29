@@ -3,7 +3,7 @@
 **Offline redaction for infrastructure code, before your AI agent reads it.**
 Built at Big Berlin Hack 2026 · Track: distil labs "Going Offline"
 
-**Demo video (2 min):** _Sunday_
+**Demo video (2 min):** pending recording; the link will be added here before submission.
 
 <!-- Jury checklist: README with setup + docs of ALL APIs/frameworks/tools used + enough technical docs
      + public repo + 2-min video. Fill every section below by Sunday 12:30 (M5). -->
@@ -30,7 +30,39 @@ from outside can also hide prompt injections aimed at that agent.
 
 ## How it works
 
-<!-- Architecture diagram (Mermaid is fine) and the key design decisions. Source: PLAN.md section 4. -->
+Source: [PLAN.md §4](PLAN.md#4-architecture).
+
+```mermaid
+flowchart TD
+  A["engagement folder after state pull<br/>or tofu plan output on stdin"] --> B["chunker.py<br/>~40 lines / 1500 chars per chunk"]
+  B --> C["regex_rules.py + optional Betterleaks<br/>fixed-shape secrets, tfstate sensitive values, hidden Unicode"]
+  C --> D["detect.py<br/>Qwen3.5-4B Q4_K_M on llama-server at 127.0.0.1:8080"]
+  D --> E["redact.py<br/>merge spans and sweep every file"]
+  E --> F["redacted copy / stdout / PR comment<br/>the only output an agent reads"]
+  E --> G["vault.py<br/>Fernet map outside the repo"]
+  E --> H["stats.py<br/>embedded ClickHouse counts"]
+  G --> I["tofu-redact reveal<br/>Vonage Verify code required"]
+  I --> H
+  H --> J["tofu-redact stats"]
+```
+
+Key design decisions:
+
+- **Two passes.** Find spans first, then replace each known value consistently across every file; the
+  redacted HCL/JSON must still parse. A model failure masks the chunk, and a file that fails its checks
+  is withheld rather than passed through.
+- **Patterns first, model second.** Regex, Betterleaks and tfstate sensitive attributes own fixed-shape
+  secrets and hidden Unicode; the small local model can only add context-dependent findings, never
+  remove them.
+- **Readable redaction.** Secrets become stable placeholders and internal hosts stable role pseudonyms
+  (`db-host-1`), so the agent can still reason about the topology without seeing the client's name.
+- **Offline product path.** Scanning talks only to loopback inference and local files; the vault lives
+  outside the repo, and original values never enter output, summary logs or ClickHouse.
+- **Online only for reveal.** `tofu-redact reveal` starts a Vonage Verify v2 SMS check; without keys or
+  with `TOFU_OFFLINE=1` it stays locked and makes no network call. Every attempt is audited as
+  `granted`, `denied` or `locked_offline`.
+- **CI path.** `action.yml` pipes `tofu plan -no-color` through the pattern-only mode
+  (`--no-model --no-betterleaks`) and posts a redacted PR comment.
 
 ## Evaluation / results
 
@@ -90,8 +122,10 @@ pattern detectors 0%; the base model flags a non-injection row 2.6% of the time,
 | **Google Gemini** | Cloud LLM (`gemini-4-carbon`, fallback `gemini-4-hydrogen`) | `eval/detectors.py` (`GeminiDetector`); model IDs in `eval/config.toml` | Non-offline reference column showing how the small model compares to a big cloud model. Sees synthetic test rows only and is never in the redaction path |
 | **ClickHouse** (chDB) | ClickHouse's engine embedded in our Python process: no server, works offline | `src/tofu_redact/stats.py` (schema per PLAN.md §9), `tofu-redact stats` in `src/tofu_redact/cli.py`, `scripts/check_clickhouse.py` (`just check-clickhouse`) | Stats and audit trail: counts per run/file/label/detector and every reveal attempt (granted/denied/locked). Queried offline by `tofu-redact stats`. Never stores original secret values |
 | **Vonage** Verify v2 | SMS one-time codes for two-factor authentication | `src/tofu_redact/vault.py` (Fernet vault, reveal gate), `scripts/check_vonage.py` (shared httpx calls, `just check-vonage`), `tofu-redact reveal` in `src/tofu_redact/cli.py` | A phone code is required before `tofu-redact reveal` shows an original secret; attempts are audited in ClickHouse. Without keys/network, reveal stays locked |
-| **Google Cloud** | Secret Manager plus Workload Identity Federation for CI keys | Draft IaC in `infra/gcp/` (`main.tf`, `README.md`); workflow wiring is pending issue #33 | Lets the GitHub Action read API keys without long-lived credentials; original values stay local. Draft only — not applied |
-| **Aikido** | Security scanner for the "Most Secure Build" side challenge | No code yet; scan is run from the Aikido dashboard (screenshot pending) | Catch real issues in a public repo; counts only if organizers confirm |
+
+These four are the working partner integrations. **Google Cloud** Secret Manager plus Workload Identity
+Federation is an **undeployed draft** in `infra/gcp/` (issue #33), not a submission dependency. Aikido
+is an external dashboard scan for the "Most Secure Build" side challenge, not a code integration.
 
 ## Setup
 
@@ -112,9 +146,10 @@ uv run pytest -q
 ```
 
 Verified from a fresh clone: `just setup`, `cp .env.example .env`, `just doctor`,
-`uv run --frozen tofu-redact --help` and `uv run pytest -q` all pass. To use the model, start
-`llama-server` with the local GGUF (see [model/README.md](model/README.md)) and run
-`uv run tofu-redact scan <dir>`.
+`uv run --frozen tofu-redact --help` and `uv run pytest -q` all pass. `just doctor` checks that
+variables are present, not that they are real: replace the `.env.example` placeholders before using
+Vonage or Gemini. To use the model, start `llama-server` with the local GGUF (see
+[model/README.md](model/README.md)) and run `uv run tofu-redact scan <dir>`.
 
 Model training follows the distil labs skill in `.agents/skills/distil-hackathon/` (see
 [model/README.md](model/README.md)).
@@ -140,19 +175,55 @@ CLI reads the frozen system prompt from `model/shared/job_description.json` and 
 
 ## APIs, frameworks and tools used
 
-<!-- Everything: SDKs, frameworks, hosted services, models, datasets. -->
+| API / framework / tool | Where it is used | What it does |
+|---|---|---|
+| **Python 3.12**, **uv**, **uv_build** | `pyproject.toml`, `uv.lock`, `justfile` | Pinned runtime and dependencies; `uv run --frozen` gives reproducible scans. Dependency resolution only accepts releases at least two weeks old. |
+| **httpx 0.28.1** | `src/tofu_redact/detect.py`, `scripts/check_vonage.py` | Calls the loopback llama-server API and the Vonage Verify v2 REST endpoints with Basic auth. No Vonage SDK. |
+| **pydantic 2.14.3** | `src/tofu_redact/detect.py` | Validates the local model's JSON findings before they can affect redaction. |
+| **chDB 4.4.0** (embedded ClickHouse) | `src/tofu_redact/stats.py`, `tofu-redact stats` | Local SQL tables for scan counts and the reveal audit trail; no server and no network. |
+| **cryptography 50.0.2** (Fernet) | `src/tofu_redact/vault.py` | Encrypts the `{placeholder: original}` map into a mode-0600 file outside the repo. |
+| **Betterleaks** (optional local binary) | `src/tofu_redact/betterleaks.py` | Finds known-shape secrets through stdin/stdout JSON; live validation is off and config from the scanned folder is ignored. |
+| **llama.cpp** (`llama-server`, `llama-quantize`) + **Qwen3.5-4B Q4_K_M GGUF** | `model/README.md`, `src/tofu_redact/detect.py` | Serves the fine-tuned student at `127.0.0.1:8080` through an OpenAI-compatible `/v1/chat/completions` API. The GGUF is a local build artifact, not in git. |
+| **distil labs** platform and official `hackathon.md` skill | `.agents/skills/distil-hackathon/`, `model/` | Synthetic data, GLM 5.3 low-thinking teacher, ≤4B student training and platform judging. |
+| **Google Gemini API** (`gemini-4-carbon`, fallback `gemini-4-hydrogen`) via `google.genai` | `eval/detectors.py`, `eval/config.toml` | Non-offline reference column only: synthetic eval rows, never the product redaction path. Model IDs were checked against the Gemini docs. |
+| **GitHub Actions** composite action (`opentofu/setup-opentofu`, `astral-sh/setup-uv`, `actions/github-script`) | `action.yml`, `.github/workflows/demo-plan.yml` | Runs `tofu plan -no-color`, redacts it and upserts a redacted PR comment. |
+| **OpenTofu / Terraform** (HCL, JSON, `.tfstate`) | `src/tofu_redact/chunker.py`, `regions.py`, `regex_rules.py`, `action.yml` | The input formats we redact and the CI plan command whose output the action posts. |
+| **pytest 9.2.0**, **ruff 0.17.5** | `pyproject.toml`, `tests/` | Tests, lint and formatting checks. |
+| **gitleaks**, **trivy** | `justfile`, `.gitleaks.toml`, `scripts/setup/install-tools-macos.sh` | `just scan` checks for secrets, dependency vulnerabilities and misconfigurations. |
+| **just** | `justfile` | Task runner for setup, doctor, scan, opencode, notify and partner checks. |
+| **Discord webhook** | `scripts/notify.sh` | Short status updates from agents; mentions are disabled and no values are logged. |
+| **Claude Code / OpenCode** with MCP servers | `AGENTS.md`, `.mcp.json`, `opencode.json`, `scripts/skills/link-claude.sh` | Agent tooling and current vendor docs, including Gemini model-ID checks. |
+| **GitHub CLI (`gh`)** | setup and PR workflow | Authenticated repository and PR operations. |
+| **Synthetic datasets and frozen test sets** | `data/`, `model/shared/` | The 150-row held-out test set and the shared labels and system prompt used for training and both evaluations. |
 
 ## Security
 
-<!-- Aikido report screenshot (docs/security/aikido-report.png), threat model, mitigations, how secrets are handled. -->
+**Threat model.** A consultant's laptop has just run `tofu state pull`: the folder holds client plaintext
+secrets and untrusted IaC text that may contain prompt injections. The agent and the CI job should only
+ever open the redacted copy.
+
+**Mitigations.**
+
+- Scanning runs locally and fails closed: a model failure masks the chunk, and a file that fails its
+  checks is withheld instead of passed through. The optional Betterleaks pass has live validation
+  disabled and runs in a clean temporary directory.
+- Originals are stored only in a Fernet-encrypted vault outside the repo, written atomically with mode
+  0600. The key is only in `.env`; ClickHouse, summaries and redacted output never contain the values.
+- `tofu-redact reveal` requires a Vonage Verify code. Without keys or with `TOFU_OFFLINE=1` it makes no
+  network call, and every attempt is logged as `granted`, `denied` or `locked_offline`.
+- The CI action uses pattern-only mode and posts only redacted plans, with the workflow-provided token.
 
 **Fake secrets in our data, on purpose.** The training and test data hold synthetic, realistically shaped
 secrets, because detecting them is the product. No real secret or real person is anywhere in the repo. So
 that scanners show only real issues, [.gitleaks.toml](.gitleaks.toml) skips exactly these paths and scans
 everything else with gitleaks' default rules: `data/`, `model/shared/`, `model/tofu-redact-detector-*/`,
-`eval/fixtures/` and `eval/errors.md`.
+`eval/fixtures/` and `eval/errors.md`. `just scan` also runs Trivy: it flags the same fixture secrets as
+critical and the fixture Terraform as misconfigurations. Those are synthetic test inputs, not deployed
+infrastructure. The config also documents one historical fake `ghp_` token in commit `21ca03d`; current
+main builds that value at runtime.
 
-<!-- TODO (Aikido owner): ignore the same paths in Aikido, then say so here. -->
+**Aikido.** We run the dashboard scan for the "Most Secure Build" side challenge; no repository code
+depends on it.
 
 ## What we learned
 
