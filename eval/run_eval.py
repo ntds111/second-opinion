@@ -17,8 +17,8 @@
 
 The test set's categories come from the .meta.jsonl next to it (one {"category": ...} per line, same
 order). Writes eval/results.md, eval/results.csv and eval/errors.md, and prints the summary table.
-Detectors that can't run (no llama-server on the port, no Betterleaks, no Gemini key) are skipped and
-listed with the reason.
+Detectors that can't run (no llama-server on the port, no Betterleaks, no Gemini key) are
+skipped and listed with the reason.
 """
 
 from __future__ import annotations
@@ -43,9 +43,22 @@ import scoring  # noqa: E402
 
 ALL_DETECTORS = ("regex", "betterleaks", "base", "trained", "hybrid", "gemini")
 SUMMARY_METRICS = (
-    "rows", "gold", "preds", "leak_rate", "leak_rate_any", "precision", "recall", "f1", "recall_any", "f1_any",
-    "rows_with_false_alarm", "valid_json_rate", "median_seconds", "unscored", "errors",
-)  # fmt: skip
+    "rows",
+    "gold",
+    "preds",
+    "leak_rate",
+    "leak_rate_any",
+    "precision",
+    "recall",
+    "f1",
+    "recall_any",
+    "f1_any",
+    "rows_with_false_alarm",
+    "valid_json_rate",
+    "median_seconds",
+    "unscored",
+    "errors",
+)
 
 
 @dataclass
@@ -83,7 +96,8 @@ def check_labels(rows: list[Row]) -> None:
     not_in_chunk = sum(g["text"] not in r.chunk for r in rows for g in r.gold)
     if bad_type or not_in_chunk:
         print(
-            f"warning: test labels: {bad_type} with an unknown type, {not_in_chunk} whose text is not in the chunk",
+            f"warning: test labels: {bad_type} with an unknown type, "
+            f"{not_in_chunk} whose text is not in the chunk",
             file=sys.stderr,
         )
 
@@ -116,7 +130,16 @@ def run_detector(d, rows: list[Row]) -> tuple[list[scoring.RowResult], str | Non
             print(f"  {d.name}: {note}", file=sys.stderr)
             break
         results.append(
-            scoring.score_row(row.line, row.category, row.chunk, row.gold, p.entities, p.seconds, p.valid_json, p.error)
+            scoring.score_row(
+                row.line,
+                row.category,
+                row.chunk,
+                row.gold,
+                p.entities,
+                p.seconds,
+                p.valid_json,
+                p.error,
+            )
         )
     return results, note
 
@@ -156,21 +179,48 @@ def hardware() -> str:
         ram = f"{os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2**30:.0f} GB RAM"
     except (ValueError, OSError, AttributeError):
         ram = "RAM unknown"
-    return f"{platform.system()} {platform.release()}, {platform.machine()}, {ram}, Python {platform.python_version()}"
+    return (
+        f"{platform.system()} {platform.release()}, {platform.machine()}, {ram}, "
+        f"Python {platform.python_version()}"
+    )
 
 
 def main_table(scored: list[tuple]) -> str:
-    header = ["Detector", "Offline", "Leak rate", "Leak rate (any label)", "Precision", "F1", "F1 (any label)",
-              "Rows with a false alarm", "Valid JSON", "s/chunk (median)", "Size", "Not scored", "Errors"]  # fmt: skip
+    header = [
+        "Detector",
+        "Offline",
+        "Leak rate",
+        "Leak rate (any label)",
+        "Precision",
+        "F1",
+        "F1 (any label)",
+        "Rows with a false alarm",
+        "Valid JSON",
+        "s/chunk (median)",
+        "Size",
+        "Not scored",
+        "Errors",
+    ]
     body = []
     for d, results, note in scored:
         s = scoring.summarize(results)
-        body.append([
-            d.name + (f" ({note})" if note else ""), "yes" if d.offline else "**no**", pct(s.leak_rate),
-            pct(s.leak_rate_any), num(s.precision), num(s.f1), num(s.f1_any), pct(s.rows_with_false_alarm),
-            pct(s.valid_json_rate),
-            secs(s.median_seconds), size(getattr(d, "size_bytes", None)), str(s.unscored), str(s.errors),
-        ])  # fmt: skip
+        body.append(
+            [
+                d.name + (f" ({note})" if note else ""),
+                "yes" if d.offline else "**no**",
+                pct(s.leak_rate),
+                pct(s.leak_rate_any),
+                num(s.precision),
+                num(s.f1),
+                num(s.f1_any),
+                pct(s.rows_with_false_alarm),
+                pct(s.valid_json_rate),
+                secs(s.median_seconds),
+                size(getattr(d, "size_bytes", None)),
+                str(s.unscored),
+                str(s.errors),
+            ]
+        )
     return table(header, body)
 
 
@@ -179,7 +229,10 @@ def type_table(scored: list[tuple]) -> str:
     body = []
     for t in scoring.MODEL_TYPES:
         gold = per[0][1][t]["gold"] if per else 0
-        body.append([f"`{t}`", str(gold)] + [f"{pct(p[t]['leak_rate'])} / {p[t]['false_alarms']}" for _, p in per])
+        body.append(
+            [f"`{t}`", str(gold)]
+            + [f"{pct(p[t]['leak_rate'])} / {p[t]['false_alarms']}" for _, p in per]
+        )
     return table(["Type", "True entities"] + [d.name for d, _ in per], body)
 
 
@@ -190,7 +243,8 @@ def category_table(scored: list[tuple]) -> str:
     for c in categories:
         rows = next((cats[c].rows for _, cats in per if c in cats), 0)
         cells = [
-            f"{pct(cats[c].leak_rate)} / {pct(cats[c].rows_with_false_alarm)}" if c in cats else "—" for _, cats in per
+            f"{pct(cats[c].leak_rate)} / {pct(cats[c].rows_with_false_alarm)}" if c in cats else "—"
+            for _, cats in per
         ]
         body.append([cell(c, 80), str(rows)] + cells)
     return table(["Category", "Rows"] + [d.name for d, _ in per], body)
@@ -201,21 +255,28 @@ def injection_table(scored: list[tuple]) -> str:
     for d, results, _ in scored:
         inj = scoring.injection(results)
         body.append([d.name, pct(inj["catch_rate"]), pct(inj["false_alarm_rate"])])
-    return table(["Detector", "Injections caught", "Rows without an injection flagged as one"], body)
+    return table(
+        ["Detector", "Injections caught", "Rows without an injection flagged as one"], body
+    )
 
 
-def write_results_md(path: Path, test_path: Path, n_rows: int, scored: list[tuple], skipped: list[tuple]) -> str:
+def write_results_md(
+    path: Path, test_path: Path, n_rows: int, scored: list[tuple], skipped: list[tuple]
+) -> str:
     summary = main_table(scored)
     parts = [
         "# Product eval: which detector leaks least",
         "",
-        f"Test set: `{test_path}` ({n_rows} rows). Run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC on {hardware()}.",
-        "Generated by `eval/run_eval.py`; matching rule in PLAN.md section 7: a prediction counts if its text "
-        "overlaps the true span and its type matches. *Leak rate (any label)* ignores the type and counts a true "
-        "entity as caught when any finding overlaps it, including the pattern finder's own types, because any "
-        "finding masks its text. *F1 (any label)* uses that recall and the precision of the 6 model types. "
-        "*Not scored*: findings whose type is not one of the 6 (emails, IPs, ARNs: the pattern finder's own); "
-        "they count only for the any-label leak rate.",
+        f"Test set: `{test_path}` ({n_rows} rows). "
+        f"Run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC on {hardware()}.",
+        "Generated by `eval/run_eval.py`; matching rule in PLAN.md section 7: a prediction counts "
+        "if its text overlaps the true span and its type matches. *Leak rate (any label)* ignores "
+        "the type and counts a true entity as caught when any finding overlaps it, including the "
+        "pattern finder's own types, because any finding masks its text. "
+        "*F1 (any label)* uses that recall and the precision of the 6 model types. "
+        "*Not scored*: findings whose type is not "
+        "one of the 6 (emails, IPs, ARNs: the pattern finder's own); they count only for the "
+        "any-label leak rate.",
         "",
         summary,
         "",
@@ -268,8 +329,8 @@ def write_errors_md(path: Path, test_path: Path, scored: list[tuple]) -> None:
     parts = [
         "# Eval errors: misses and false alarms per detector",
         "",
-        f"Test set: `{test_path}`. All values are synthetic. *Wrong type*: the text overlaps a true entity "
-        "but the type differs.",
+        f"Test set: `{test_path}`. All values are synthetic. "
+        "*Wrong type*: the text overlaps a true entity but the type differs.",
         "",
     ]
     for d, results, note in scored:
@@ -300,9 +361,15 @@ def write_errors_md(path: Path, test_path: Path, scored: list[tuple]) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("test_set", type=Path, help="test set .jsonl (with its .meta.jsonl next to it)")
-    ap.add_argument("--detectors", default=",".join(ALL_DETECTORS), help=f"comma list from {','.join(ALL_DETECTORS)}")
+    ap.add_argument(
+        "--detectors",
+        default=",".join(ALL_DETECTORS),
+        help=f"comma list from {','.join(ALL_DETECTORS)}",
+    )
     ap.add_argument("--config", type=Path, default=EVAL_DIR / "config.toml")
     ap.add_argument("--out-dir", type=Path, default=EVAL_DIR)
     ap.add_argument("--limit", type=int, help="score only the first N rows")

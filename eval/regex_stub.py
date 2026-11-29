@@ -9,7 +9,9 @@ from __future__ import annotations
 import re
 
 # Values that are references or masks, never secrets (data/labels.md "Never list").
-_NOT_A_VALUE = re.compile(r"^(var\.|local\.|data\.|module\.|\$\{|\(sensitive value\)|\(known after apply\)|\*+$)")
+_NOT_A_VALUE = re.compile(
+    r"^(var\.|local\.|data\.|module\.|\$\{|\(sensitive value\)|\(known after apply\)|\*+$)"
+)
 
 _KEY_VALUE = r"""(?ix)
     \b[\w.-]*(?:{names})[\w.-]*      # key name
@@ -18,14 +20,26 @@ _KEY_VALUE = r"""(?ix)
 """
 
 _RULES: list[tuple[str, re.Pattern[str]]] = [
-    ("PRIVATE_KEY", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----")),
+    (
+        "PRIVATE_KEY",
+        re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----"),
+    ),
     ("CONNECTION_STRING", re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s:/@\"']+:[^\s@\"']+@[^\s\"'<>]+")),
     ("API_KEY_TOKEN", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
-    ("API_KEY_TOKEN", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{60,}\b")),
+    (
+        "API_KEY_TOKEN",
+        re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{60,}\b"),
+    ),
     ("API_KEY_TOKEN", re.compile(r"\bxox[abpr]-[A-Za-z0-9-]{10,}\b")),
-    ("API_KEY_TOKEN", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")),
+    (
+        "API_KEY_TOKEN",
+        re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
+    ),
     ("PASSWORD", re.compile(_KEY_VALUE.format(names="password|passwd|pwd|db_auth"))),
-    ("API_KEY_TOKEN", re.compile(_KEY_VALUE.format(names="secret|token|api_key|apikey|access_key"))),
+    (
+        "API_KEY_TOKEN",
+        re.compile(_KEY_VALUE.format(names="secret|token|api_key|apikey|access_key")),
+    ),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")),
     (
         "IP_ADDRESS",

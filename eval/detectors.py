@@ -88,7 +88,10 @@ def _betterleaks_type(rule_id: str) -> str:
         return "PRIVATE_KEY"  # pattern finder's own type: not scored
     if "password" in rule or "passwd" in rule:
         return "PASSWORD"
-    if any(w in rule for w in ("connection", "uri", "dsn", "jdbc", "postgres", "mysql", "mongodb", "redis")):
+    if any(
+        w in rule
+        for w in ("connection", "uri", "dsn", "jdbc", "postgres", "mysql", "mongodb", "redis")
+    ):
         return "CONNECTION_STRING"
     return "API_KEY_TOKEN"
 
@@ -123,8 +126,10 @@ class BetterleaksDetector:
         start = time.perf_counter()
         # Betterleaks 1.10.1: JSON report to stdout, no banner or log lines on stdout.
         # External config/validation env vars must not change the baseline on a scanned chunk.
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("BETTERLEAKS_", "GITLEAKS_"))}
-        proc = subprocess.run(
+        env = {
+            k: v for k, v in os.environ.items() if not k.startswith(("BETTERLEAKS_", "GITLEAKS_"))
+        }
+        proc = subprocess.run(  # noqa: S603 - fixed argv, binary resolved by shutil.which
             [
                 self.bin,
                 "stdin",
@@ -218,7 +223,10 @@ _GEMINI_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {"text": {"type": "string"}, "type": {"type": "string", "enum": sorted(MODEL_TYPES)}},
+                "properties": {
+                    "text": {"type": "string"},
+                    "type": {"type": "string", "enum": sorted(MODEL_TYPES)},
+                },
                 "required": ["text", "type"],
             },
         }
@@ -238,7 +246,11 @@ class GeminiDetector:
     offline = False
 
     def __init__(self, model: str, fallback_model: str, max_output_tokens: int):
-        self.model, self.fallback_model, self.max_output_tokens = model, fallback_model, max_output_tokens
+        self.model, self.fallback_model, self.max_output_tokens = (
+            model,
+            fallback_model,
+            max_output_tokens,
+        )
         self.name = f"gemini ({model}, not offline)"
         self.info = ""
         self.fallbacks = 0
@@ -251,7 +263,9 @@ class GeminiDetector:
         from google import genai
         from google.genai import types
 
-        retry = types.HttpRetryOptions(attempts=4, initial_delay=2, max_delay=30, http_status_codes=[500, 503])
+        retry = types.HttpRetryOptions(
+            attempts=4, initial_delay=2, max_delay=30, http_status_codes=[500, 503]
+        )
         self.client = genai.Client(api_key=key, http_options=types.HttpOptions(retry_options=retry))
         return None
 
@@ -263,17 +277,28 @@ class GeminiDetector:
                     model=model,
                     system_instruction=system_prompt(),
                     input=chunk,
-                    response_format={"type": "text", "mime_type": "application/json", "schema": _GEMINI_SCHEMA},
+                    response_format={
+                        "type": "text",
+                        "mime_type": "application/json",
+                        "schema": _GEMINI_SCHEMA,
+                    },
                     generation_config={"max_output_tokens": self.max_output_tokens},
                 )
             except Exception as e:  # SDK errors carry the HTTP status as status_code or code
                 status = _status(e)
                 if status == 429:
-                    raise QuotaExceeded("Gemini 429: rate limit or spend cap reached; raise the cap") from e
+                    raise QuotaExceeded(
+                        "Gemini 429: rate limit or spend cap reached; raise the cap"
+                    ) from e
                 if status == 503 and model != self.fallback_model:
-                    self.fallbacks += 1  # still overloaded after the SDK's retries: try the fallback model
+                    # Still overloaded after the SDK's retries: try the fallback model.
+                    self.fallbacks += 1
                     continue
-                return Prediction([], time.perf_counter() - start, error=f"gemini error {status or type(e).__name__}")
+                return Prediction(
+                    [],
+                    time.perf_counter() - start,
+                    error=f"gemini error {status or type(e).__name__}",
+                )
             parsed = parse_entities(interaction.output_text or "", chunk)
             entities = parsed[0] if parsed else []
             return Prediction(entities, time.perf_counter() - start, valid_json=parsed is not None)
