@@ -156,7 +156,28 @@ everything else with gitleaks' default rules: `data/`, `model/shared/`, `model/t
 
 ## What we learned
 
-<!-- Include what worked and what didn't in each of our two builds (PLAN.md section 0). -->
+Sources, read only: Nurgul's `model/tofu-redact-detector-nurgul/log.md` (model workspace) and
+[Shashwat's `model/tofu-redact-detector-shashwat/log.md`](https://github.com/ntds111/second-opinion/blob/shashwat/model/model/tofu-redact-detector-shashwat/log.md) (`origin/shashwat/model`).
+
+**Nurgul's build**
+
+- **Worked — froze the target before training.** 150-row `D_test_v2` with two GLM 5.3 repeats (0.9615 / 0.9459, mean 0.9537, noise ±0.0156); row 96's missing injection was fixed in the reference and re-uploaded instead of changing the shared prompt.
+- **Worked — changed one cause at a time in our own settings.** `task_description` and judge stayed byte-identical; the connection-string and one-whole-span-per-comment-line rules went into our generation instructions and validator. Smoke S2 had 3 merged injection spans and 1 typo; S3 had 0 hard errors in 171 added rows.
+- **Worked — quantized and measured offline.** A deterministic filter dropped 2 defective rows from 1,504. The 4B reached judge 0.968 (+0.370 over base, above the teacher mean); Q4_K_M at 2.5 GB scored 137/150 exact matches, 0.975 entity F1 and 3.1% leak on this laptop.
+- **Didn't — the multi-line injection gap survived into training.** 11 test rows failed the substring check for the same cause, and T4B still merged two comment lines in row 122. The shared-contract PR stayed open, so the fix only landed in our own data.
+
+**Shashwat's build**
+
+- **Worked — cleaned the test set before measuring.** 120 generated rows became 114 clean rows after filtering 6 multi-line `#` comment substring misses; two teacher repeats gave 0.9296 / 0.9316 (target 0.9306, noise ±0.0020).
+- **Worked — skipped optional gates explicitly for speed.** Per the hackathon skill, no blind smoke review (10 rows read) and no training-memory smoke (batch 4 × 4 fits); the 128-row smoke returned 143 new rows with 0 bad JSON and 0 substring misses.
+- **Worked — hard negatives paid off.** The 1,500-row train set used hard-negative weight 4 and 134 empty hard-negatives. All three iteration-1 students beat the teacher: 0.8B 0.9573 (+0.7013 over base), 4B 0.9522, 2B 0.9477.
+- **Didn't — the 0.8B never got an on-device number.** The log ends at "ready for local GGUF quantization & `score_local.py` on M2 8 GB", so Pick 2 had no quantized score for the highest-scoring student.
+
+**The `--timeout 0` lesson.** In llama.cpp b11669, `--timeout 0` means a *zero-second* HTTP read
+timeout, not "no timeout". cpp-httplib returned immediately, so random rows got HTTP 400 with an
+empty body and no server-log error — it looked like a flaky scorer. Omitting `--timeout` (default
+600 s) fixed it; both final 150-row runs then completed on the first attempt. Never add
+`--timeout 0` to `llama-server` in this repo.
 
 ## Team
 
