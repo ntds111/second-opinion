@@ -1,0 +1,4 @@
+2026-11-28T09:14:02Z Run ./scripts/migrate.sh
+2026-11-28T09:14:03Z curl -s -H "Authorization: Bearer ghp_fakeTokenDemo000000000000000001" https://api.github.com/repos/globex/infra/dispatches
+2026-11-28T09:14:05Z psql: error: connection to server at "pg-orders-1.internal.globex.local" (10.20.4.17), port 5432 failed: FATAL: password authentication failed for user "orders_svc" (tried password "copper-lantern-88")
+2026-11-28T09:14:05Z Error: Process completed with exit code 2.
