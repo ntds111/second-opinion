@@ -3,7 +3,7 @@
 **Offline redaction for infrastructure code, before your AI agent reads it.**
 Built at Big Berlin Hack 2026 · Track: distil labs "Going Offline"
 
-**Demo video (2 min):** _Sunday_
+**Demo video (2 min):** https://www.loom.com/share/27c668f464f443e693ef4f3787df6429 (recorded offline on the laptop, Wi-Fi off)
 
 > **Status:** being built at Big Berlin Hack 2026, Nov 28–29.
 
