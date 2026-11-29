@@ -10,6 +10,7 @@ requires-python = ">=3.12,<3.13"
 # The rest of src/tofu_redact/ uses only the standard library.
 dependencies = [
     "chdb==4.4.0",
+    "cryptography==50.0.2",
     "httpx==0.28.1",
     "pydantic==2.14.3",
 ]

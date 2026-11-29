@@ -2,6 +2,7 @@
 
     tofu-redact scan <dir>     redacted copy in <dir>.redacted/, summary on stderr
     tofu-redact < in > out     stdin to stdout (e.g. `tofu plan -no-color | tofu-redact`)
+    tofu-redact reveal <ph>    verify a Vonage code, then show one original value
     tofu-redact stats          query local ClickHouse counts and reveal attempts
 
 The summary never contains original values. Exit codes: 0 ok, 1 fatal error (nothing written),
@@ -22,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
-from tofu_redact import betterleaks, stats
+from tofu_redact import betterleaks, stats, vault
 from tofu_redact.redact import FileResult, Redactor, load_detect
 
 MARKER = ".tofu-redact-output"
@@ -177,6 +178,14 @@ def _record(results: list[FileResult], model_sha: str) -> None:
         log.debug("stats not recorded: %s", e)
 
 
+def _save_vault(mapping: dict[str, str]) -> None:
+    """The encrypted mapping is best-effort: a missing key must not break redaction."""
+    try:
+        vault.save_mapping(mapping)
+    except vault.VaultError as e:
+        log.debug("vault not written: %s", e)
+
+
 def cmd_scan(
     src_arg: str, redactor: Redactor, status: dict[str, str], force: bool, model_sha: str = "none"
 ) -> int:
@@ -200,6 +209,7 @@ def cmd_scan(
     collected = collect(src)
     results = redactor.redact_files(collected.files)
     _record(results, model_sha)
+    _save_vault(redactor.mapping)
     tmp = Path(tempfile.mkdtemp(prefix=f".{src.name}.redacting-", dir=src.parent))
     try:
         _write_tree(tmp, results)
@@ -224,6 +234,7 @@ def cmd_stdin(redactor: Redactor, status: dict[str, str], model_sha: str = "none
         return EXIT_FATAL
     result = redactor.redact_text(text)
     _record([result], model_sha)
+    _save_vault(redactor.mapping)
     if result.output is not None:
         sys.stdout.buffer.write(result.output.encode("utf-8"))
         sys.stdout.flush()
@@ -239,6 +250,28 @@ def cmd_stats(run_id: str | None) -> int:
         print(f"tofu-redact: {e}", file=sys.stderr)
         return EXIT_FATAL
     print(stats.format_summary(summary))
+    return EXIT_OK
+
+
+def _log_reveal(placeholder: str, label: str, result: str) -> None:
+    """Auditing is best-effort: a missing ClickHouse must not block a verified reveal."""
+    try:
+        stats.log_reveal(placeholder, label, result)
+    except stats.StatsUnavailable as e:
+        log.debug("reveal not audited: %s", e)
+
+
+def cmd_reveal(placeholder: str) -> int:
+    """One value, only after a Vonage Verify code; every attempt is audited."""
+    try:
+        value = vault.reveal(placeholder, logger=_log_reveal)
+    except vault.VaultNotFound as e:
+        print(f"tofu-redact: {e}", file=sys.stderr)
+        return EXIT_FATAL
+    except (vault.VaultLocked, vault.VaultDenied) as e:
+        print(f"tofu-redact: {e}", file=sys.stderr)
+        return EXIT_PARTIAL
+    print(value)
     return EXIT_OK
 
 
@@ -269,6 +302,8 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--force", action="store_true", help="replace an earlier <dir>.redacted/")
     stats_p = sub.add_parser("stats", help="query local redaction stats and reveal attempts")
     stats_p.add_argument("--run-id", help="only this run id (default: all runs)")
+    reveal_p = sub.add_parser("reveal", help="show one original value after a Vonage code")
+    reveal_p.add_argument("placeholder", help="placeholder printed in the redacted output")
     return parser
 
 
@@ -277,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.WARNING, format="tofu-redact: %(message)s", stream=sys.stderr)
     if args.command == "stats":
         return cmd_stats(args.run_id)
+    if args.command == "reveal":
+        return cmd_reveal(args.placeholder)
     if args.no_model:
         detect_fn, model_status = None, "off (--no-model)"
     else:
