@@ -25,6 +25,20 @@ from outside can also hide prompt injections aimed at that agent.
 
 ## How it works
 
+```mermaid
+flowchart TD
+  A["engagement folder after state pull<br/>or tofu plan output on stdin"] --> B["chunker.py<br/>~40 lines / 1500 chars per chunk"]
+  B --> C["regex_rules.py + optional Betterleaks<br/>fixed-shape secrets, tfstate sensitive values, hidden Unicode"]
+  C --> D["detect.py<br/>Qwen3.5-4B Q4_K_M on llama-server at 127.0.0.1:8080"]
+  D --> E["redact.py<br/>merge spans and sweep every file"]
+  E --> F["redacted copy / stdout / PR comment<br/>the only output an agent reads"]
+  E --> G["vault.py<br/>Fernet map outside the repo"]
+  E --> H["stats.py<br/>embedded ClickHouse counts"]
+  G --> I["tofu-redact reveal<br/>Vonage Verify code required"]
+  I --> H
+  H --> J["tofu-redact stats"]
+```
+
 `chunker.py` splits each file into ~40-line / ~1,500-character chunks, keeping file and line numbers.
 `regex_rules.py` runs our regexes plus Betterleaks, reads `.tfstate` `sensitive_attributes` and known secret attributes, and flags/strips hidden Unicode (zero-width, bidi, tag characters).
 `detect.py` asks the local model on `127.0.0.1` for typed findings and can only add to that pattern set, never remove, so known shapes are always masked.
@@ -113,9 +127,10 @@ uv run pytest -q
 ```
 
 Verified from a fresh clone: `just setup`, `cp .env.example .env`, `just doctor`,
-`uv run --frozen tofu-redact --help` and `uv run pytest -q` all pass. To use the model, start
-`llama-server` with the local GGUF (see [model/README.md](model/README.md)) and run
-`uv run tofu-redact scan <dir>`.
+`uv run --frozen tofu-redact --help` and `uv run pytest -q` all pass. `just doctor` checks that
+variables are present, not that they are real: replace the `.env.example` placeholders before using
+Vonage or Gemini. To use the model, start `llama-server` with the local GGUF (see
+[model/README.md](model/README.md)) and run `uv run tofu-redact scan <dir>`.
 
 Model training follows the distil labs skill in `.agents/skills/distil-hackathon/` (see
 [model/README.md](model/README.md)).
