@@ -4,12 +4,12 @@ Test set: frozen **D_test_v2** `b5f02d26-844b-4c49-9a11-a0b259c12cce`, 150 rows,
 `task_description` and judge rubric. Teacher reference on this set: GLM 5.3 low-thinking,
 mean judge **0.9537** across TE3 (`83218136-…`, 0.9615) and TE4 (`d5e70781-…`, 0.9459).
 
-| Student | Base (platform judge) | Tuned (platform judge) | Judge lift | Quantized exact match | Quantized entity F1 | Quantized leak rate | Median latency |
+| Student | Base (platform judge) | Tuned (platform judge) | Judge lift | Quantized exact match | Quantized entity F1 | Quantized typed leak rate | Median latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Qwen3.5-4B | 0.59795 | **0.96768** | +0.36973 (+61.8%) | **137/150 = 0.913** | **0.975** | **3.1%** | 2918 ms |
+| Qwen3.5-4B | 0.59795 | **0.96768** | +0.36972 (+61.8%) | **137/150 = 0.913** | **0.975** | **3.1%** | 2918 ms |
 | Qwen3.5-2B | 0.40218 | **0.95007** | +0.54790 (+136.2%) | **131/150 = 0.873** | **0.960** | **4.2%** | 1375 ms |
 
-Platform judge scores come from `model-training/it1-qwen3.5-{4b,2b}/output/metrics.json` on the
+Platform judge scores come from `model/tofu-redact-detector-nurgul/model-training/it1-qwen3.5-{4b,2b}/output/metrics.json` on the
 full-precision tuned student. Quantized exact match comes from one run of the unmodified
 `model/tools/score_local.py --show` per model; quantized entity F1 and leak rate come from
 `uv run eval/run_eval.py data/test-nurgul.jsonl --detectors trained` on the same 150 rows, with
