@@ -1,0 +1,4 @@
+detector,offline,rows,leak_rate,leak_rate_agnostic,precision,f1,hard_neg_fa_rate,valid_json_rate,ms_per_chunk,model_size_mb
+regex,Yes,114,0.7232,0.7232,0.6579,0.3896,0.4167,1.0,0.1,-
+betterleaks,Yes,114,1.0,1.0,0.0,0.0,0.0,1.0,0.0,-
+finetuned,Yes,114,0.0258,0.0111,0.9706,0.9724,0.0,1.0,4857.7,774.0
