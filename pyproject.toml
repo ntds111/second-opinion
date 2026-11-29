@@ -43,6 +43,8 @@ select = ["E", "F", "I", "UP", "B", "S", "SIM"]
 "tests/**" = ["S101", "S105", "S106", "S603"]
 # The URL is always our fixed Vonage Verify endpoint (or that endpoint plus a request id).
 "scripts/check_vonage.py" = ["S310"]
+# SQL uses fixed identifiers and _lit()-escaped values; no user SQL is ever concatenated.
+"src/tofu_redact/stats.py" = ["S608"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

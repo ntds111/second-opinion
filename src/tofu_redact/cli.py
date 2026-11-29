@@ -2,6 +2,7 @@
 
     tofu-redact scan <dir>     redacted copy in <dir>.redacted/, summary on stderr
     tofu-redact < in > out     stdin to stdout (e.g. `tofu plan -no-color | tofu-redact`)
+    tofu-redact stats          query local ClickHouse counts and reveal attempts
 
 The summary never contains original values. Exit codes: 0 ok, 1 fatal error (nothing written),
 2 done, but something failed closed (a file withheld or a chunk masked) or a warning.
@@ -21,12 +22,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
-from tofu_redact import betterleaks
+from tofu_redact import betterleaks, stats
 from tofu_redact.redact import FileResult, Redactor, load_detect
 
 MARKER = ".tofu-redact-output"
 MAX_BYTES = 20 * 1024 * 1024
 SKIP_DIRS = frozenset({".git"})
+
+log = logging.getLogger(__name__)
 
 EXIT_OK, EXIT_FATAL, EXIT_PARTIAL = 0, 1, 2
 
@@ -166,7 +169,17 @@ def _partial(results: list[FileResult], collected: Collected | None) -> bool:
     return any(r.withheld or r.failed_chunks or r.warnings for r in results)
 
 
-def cmd_scan(src_arg: str, redactor: Redactor, status: dict[str, str], force: bool) -> int:
+def _record(results: list[FileResult], model_sha: str) -> None:
+    """Stats are best-effort: a missing chDB never blocks redaction."""
+    try:
+        stats.record_scan(results, model_sha=model_sha)
+    except stats.StatsUnavailable as e:
+        log.debug("stats not recorded: %s", e)
+
+
+def cmd_scan(
+    src_arg: str, redactor: Redactor, status: dict[str, str], force: bool, model_sha: str = "none"
+) -> int:
     src = Path(src_arg).resolve()
     if not src.is_dir():
         print(f"tofu-redact: not a directory: {src_arg}", file=sys.stderr)
@@ -186,6 +199,7 @@ def cmd_scan(src_arg: str, redactor: Redactor, status: dict[str, str], force: bo
             return EXIT_FATAL
     collected = collect(src)
     results = redactor.redact_files(collected.files)
+    _record(results, model_sha)
     tmp = Path(tempfile.mkdtemp(prefix=f".{src.name}.redacting-", dir=src.parent))
     try:
         _write_tree(tmp, results)
@@ -198,7 +212,7 @@ def cmd_scan(src_arg: str, redactor: Redactor, status: dict[str, str], force: bo
     return EXIT_PARTIAL if _partial(results, collected) else EXIT_OK
 
 
-def cmd_stdin(redactor: Redactor, status: dict[str, str]) -> int:
+def cmd_stdin(redactor: Redactor, status: dict[str, str], model_sha: str = "none") -> int:
     data = sys.stdin.buffer.read()
     if b"\x00" in data[:8192]:
         print("tofu-redact: input looks binary; nothing written", file=sys.stderr)
@@ -209,11 +223,23 @@ def cmd_stdin(redactor: Redactor, status: dict[str, str]) -> int:
         print("tofu-redact: input is not UTF-8 text; nothing written", file=sys.stderr)
         return EXIT_FATAL
     result = redactor.redact_text(text)
+    _record([result], model_sha)
     if result.output is not None:
         sys.stdout.buffer.write(result.output.encode("utf-8"))
         sys.stdout.flush()
     print_summary([result], None, status, sys.stderr)
     return EXIT_PARTIAL if _partial([result], None) else EXIT_OK
+
+
+def cmd_stats(run_id: str | None) -> int:
+    """Query the local ClickHouse; no model, no network, no original values."""
+    try:
+        summary = stats.query_stats(run_id)
+    except stats.StatsUnavailable as e:
+        print(f"tofu-redact: {e}", file=sys.stderr)
+        return EXIT_FATAL
+    print(stats.format_summary(summary))
+    return EXIT_OK
 
 
 def _common_flags(parser: argparse.ArgumentParser, default: object) -> None:
@@ -241,12 +267,16 @@ def build_parser() -> argparse.ArgumentParser:
     _common_flags(scan, argparse.SUPPRESS)
     scan.add_argument("dir", help="folder to scan; the copy goes to <dir>.redacted/")
     scan.add_argument("--force", action="store_true", help="replace an earlier <dir>.redacted/")
+    stats_p = sub.add_parser("stats", help="query local redaction stats and reveal attempts")
+    stats_p.add_argument("--run-id", help="only this run id (default: all runs)")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="tofu-redact: %(message)s", stream=sys.stderr)
+    if args.command == "stats":
+        return cmd_stats(args.run_id)
     if args.no_model:
         detect_fn, model_status = None, "off (--no-model)"
     else:
@@ -258,9 +288,10 @@ def main(argv: list[str] | None = None) -> int:
     bl_fn, bl_status = betterleaks.load(enabled=not args.no_betterleaks)
     status = {"model": model_status, "betterleaks": bl_status}
     redactor = Redactor(detect_fn, bl_fn)
+    model_sha = "none" if args.no_model else "local"
     if args.command == "scan":
-        return cmd_scan(args.dir, redactor, status, args.force)
-    return cmd_stdin(redactor, status)
+        return cmd_scan(args.dir, redactor, status, args.force, model_sha)
+    return cmd_stdin(redactor, status, model_sha)
 
 
 if __name__ == "__main__":
