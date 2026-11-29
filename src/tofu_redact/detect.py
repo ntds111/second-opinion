@@ -6,10 +6,12 @@ Safety rules (PLAN.md sections 3 and 12, data/labels.md "Safety check in our cod
 - Talks only to llama-server on 127.0.0.1: no proxy from the environment, no redirects.
 - Always sends the frozen system prompt, read at runtime from model/shared/job_description.json.
 - Temperature 0, thinking off, output capped.
-- Drops any entity whose text is not an exact substring of the chunk or whose type is not one of the 6.
-- Invalid JSON: one retry, then no model findings for that chunk (the pattern finder's results stand).
-- Server down, HTTP error, or a missing or invalid job_description.json: raises DetectorUnavailable, so
-  the caller falls back to the pattern finder's results instead of crashing.
+- Drops any entity whose text is not an exact substring of the chunk, or whose type is not one
+  of the 6.
+- Invalid JSON: one retry, then no model findings for that chunk (the pattern finder's results
+  stand).
+- Server down, HTTP error, or a missing or invalid job_description.json: raises
+  DetectorUnavailable, so the caller can fall back to the pattern finder's results.
 - Logs never contain chunk text or entity values: only counts, error kinds and timings.
 """
 
@@ -36,7 +38,14 @@ JOB_DESCRIPTION = Path(__file__).resolve().parents[2] / "model" / "shared" / "jo
 
 # The 6 model types from data/labels.md (a test checks the two stay in sync).
 MODEL_TYPES = frozenset(
-    {"PASSWORD", "API_KEY_TOKEN", "CONNECTION_STRING", "INTERNAL_HOST", "PERSON", "PROMPT_INJECTION"}
+    {
+        "PASSWORD",
+        "API_KEY_TOKEN",
+        "CONNECTION_STRING",
+        "INTERNAL_HOST",
+        "PERSON",
+        "PROMPT_INJECTION",
+    }
 )
 
 _THINK = re.compile(r"^\s*<think>.*?</think>", re.DOTALL)
@@ -44,7 +53,8 @@ _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 
 class DetectorUnavailable(RuntimeError):
-    """The model finder can't run: llama-server is down or failed, or the system prompt can't be loaded."""
+    """The model finder can't run: llama-server is down or failed, or the system prompt can't
+    be loaded."""
 
 
 class _Entity(BaseModel):
@@ -101,7 +111,9 @@ def detect_with_info(
             if parsed is not None:
                 entities, dropped = parsed
                 if dropped:
-                    log.warning("detect: dropped %d entities (text not in chunk or unknown type)", dropped)
+                    log.warning(
+                        "detect: dropped %d entities (text not in chunk or unknown type)", dropped
+                    )
                 return DetectResult(entities, True, attempt, dropped, time.perf_counter() - start)
             log.warning(
                 "detect: invalid JSON from model (attempt %d, finish_reason=%s, %d chars)",
@@ -174,8 +186,7 @@ def _complete(client: httpx.Client, chunk: str, max_tokens: int) -> tuple[str, s
     except httpx.HTTPStatusError as e:
         raise DetectorUnavailable(f"llama-server returned HTTP {e.response.status_code}") from e
     except httpx.HTTPError as e:
-        raise DetectorUnavailable(
-            f"llama-server on {client.base_url.host}:{client.base_url.port} unreachable: {type(e).__name__}"
-        ) from e
+        where = f"{client.base_url.host}:{client.base_url.port}"
+        raise DetectorUnavailable(f"llama-server on {where} unreachable: {type(e).__name__}") from e
     except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
         raise DetectorUnavailable("llama-server returned an unexpected response shape") from e
