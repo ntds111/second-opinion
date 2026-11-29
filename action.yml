@@ -12,10 +12,6 @@ inputs:
     description: Directory holding the OpenTofu config, relative to the workspace.
     required: false
     default: infra
-  tofu-redact-project:
-    description: Path to the tofu-redact Python project (defaults to this action's checkout).
-    required: false
-    default: ${{ github.action_path }}
   github-token:
     description: Token used to post or update the PR comment.
     required: false
@@ -44,14 +40,14 @@ runs:
       with:
         version: "0.10.10"
         python-version: "3.12"
-        working-directory: ${{ inputs.tofu-redact-project }}
+        working-directory: ${{ github.action_path }}
         enable-cache: "true"
 
     - name: Plan and redact
       shell: bash
       env:
         TOFU_DIR: ${{ inputs.working-directory }}
-        REDACT_PROJECT: ${{ inputs.tofu-redact-project }}
+        REDACT_PROJECT: ${{ github.action_path }}
         REDACTED_PLAN: ${{ runner.temp }}/tofu-plan-redacted.txt
         TF_IN_AUTOMATION: "true"
       run: |
