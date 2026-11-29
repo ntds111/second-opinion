@@ -141,13 +141,19 @@ def test_cli_stats_needs_no_model(monkeypatch, capsys, tmp_path):
 
 
 def test_missing_chdb_reports_fatal_for_stats(monkeypatch, capsys):
-    monkeypatch.delitem(sys.modules, "chdb", raising=False)
+    def unavailable():
+        raise stats.StatsUnavailable("chDB is not installed")
+
+    monkeypatch.setattr(stats, "_session", unavailable)
     assert cli.main(["stats"]) == cli.EXIT_FATAL
     assert "chDB is not installed" in capsys.readouterr().err
 
 
 def test_scan_succeeds_without_chdb(tmp_path, monkeypatch, capsys):
-    monkeypatch.delitem(sys.modules, "chdb", raising=False)
+    def unavailable(*args, **kwargs):
+        raise stats.StatsUnavailable("chDB is not installed")
+
+    monkeypatch.setattr(stats, "record_scan", unavailable)
     monkeypatch.setattr(cli, "load_detect", lambda: (lambda chunk: [], "fake"))
     folder = build(tmp_path / "engagement")
     assert cli.main(["scan", str(folder), "--no-betterleaks"]) == cli.EXIT_OK

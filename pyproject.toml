@@ -6,8 +6,10 @@ readme = "README.md"
 license = "LicenseRef-All-Rights-Reserved"
 requires-python = ">=3.12,<3.13"
 # httpx and pydantic are for src/tofu_redact/detect.py (agent C): the local llama-server client.
-# Everything else in src/tofu_redact/ uses only the standard library.
+# chdb is the embedded ClickHouse engine for stats.py: no server, no network, offline only.
+# The rest of src/tofu_redact/ uses only the standard library.
 dependencies = [
+    "chdb==4.4.0",
     "httpx==0.28.1",
     "pydantic==2.14.3",
 ]
