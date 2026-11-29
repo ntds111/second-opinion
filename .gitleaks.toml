@@ -15,3 +15,12 @@ paths = [
   '''^eval/fixtures/''',
   '''^eval/errors\.md$''',
 ]
+
+# Historical commit 21ca03d had one fake ghp_ token as a literal at
+# eval/tests/test_detectors.py:8 (Betterleaks wiring test). It is synthetic test data, not a
+# credential. Current main builds the value at runtime; scope this to that commit and file only.
+[[allowlists]]
+description = "Fake ghp_ token in the historical eval test (commit 21ca03d)"
+commits = ["21ca03d406b6011c3e4a13028c8820dcc8c5a788"]
+paths = ['''^eval/tests/test_detectors\.py$''']
+regexes = ['''ghp_[A-Za-z0-9]{36}''']
