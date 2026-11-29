@@ -46,3 +46,21 @@ What ran:
 | betterleaks | 0.0% | 0.0% |
 | base model | 10.5% | 2.6% |
 | gemini (gemini-4-carbon, not offline) | 97.4% | 0.0% |
+
+## Nurgul's quantized students (2026-11-29)
+
+Both Q4_K_M students served locally on 127.0.0.1:8091 (16k context, one slot, thinking off,
+llama.cpp b11669) and scored on the same 150 rows with
+`uv run eval/run_eval.py data/test-nurgul.jsonl --detectors trained`. Entity F1 and leak rate use
+`eval/scoring.py`'s typed span-overlap match: leak rate is the share of true entities missed,
+F1 combines that recall with precision over the six model types. These are local, deterministic
+metrics, not the platform's LLM-judge scores in `eval/lift-nurgul.md`.
+
+| Detector | Offline | Leak rate | Leak rate (any label) | Precision | F1 | F1 (any label) | Rows with a false alarm | Valid JSON | s/chunk (median) | Not scored | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| trained model: Qwen3.5-4B Q4_K_M | yes | 3.1% | 2.0% | 0.980 | **0.975** | 0.986 | 4.7% | 100.0% | 2.95 | 0 | 0 |
+| trained model: Qwen3.5-2B Q4_K_M | yes | 4.2% | 1.7% | 0.963 | **0.960** | 0.986 | 8.7% | 100.0% | 1.37 | 0 | 0 |
+
+Full per-type, per-category and error reports for each student are local only (they contain
+synthetic credential-shaped strings):
+`model/tofu-redact-detector-nurgul/model-training/it1-qwen3.5-{4b,2b}/local/eval/`.
