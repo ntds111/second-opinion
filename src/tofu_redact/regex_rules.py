@@ -30,7 +30,7 @@ PEM_PRIVATE_KEY_RE = re.compile(
 
 CONNECTION_STRING_RE = re.compile(
     r"(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?|mssql|jdbc:[a-z0-9]+)://"
-    r"[^\s\"'`;,<>]+:[^\s\"'`;,<>@]+@[^\s\"'`;,<>]+"
+    r"[^\s\"'`;,<>@]*:[^\s\"'`;,<>@]+@[^\s\"'`;,<>]+"
 )
 
 PREFIXED_TOKEN_RE = re.compile(

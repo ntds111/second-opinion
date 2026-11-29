@@ -71,3 +71,13 @@ def test_regex_flags_hidden_unicode():
     spans = find_regex_spans(text, use_betterleaks=False)
     hidden = [s for s in spans if s.type == "HIDDEN_UNICODE"]
     assert len(hidden) == 2
+
+
+def test_regex_catches_password_only_redis_connection_string():
+    text = 'redis_dsn = "redis://:cachePassDemo88@cache-01.internal.globex.local:6379/0"\n'
+    spans = find_regex_spans(text, use_betterleaks=False)
+    found = {(s.text, s.type) for s in spans}
+    assert (
+        "redis://:cachePassDemo88@cache-01.internal.globex.local:6379/0",
+        "CONNECTION_STRING",
+    ) in found
