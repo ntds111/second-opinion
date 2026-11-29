@@ -1,0 +1,80 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3.5-0.8B
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  mutators:
+  - name: category
+    target_distribution:
+    - 0.125
+    - 0.20833333333333334
+    - 0.16666666666666666
+    - 0.125
+    - 0.08333333333333333
+    - 0.125
+    - 0.16666666666666666
+    values:
+    - a chunk whose secrets have a well-known fixed shape next to an obvious key name,
+      such as an AWS access key pair, a GitHub token starting with ghp_, a Slack token
+      starting with xoxb-, a JWT or a postgres://user:password@host URL
+    - 'a chunk with a password or token that has no recognizable shape, where only
+      its context shows it is secret: an oddly named variable like db_auth or auth_val,
+      a Lambda or container environment block, a Helm value or a state attribute'
+    - a chunk where an unprefixed password, bearer token, or connection string sits
+      inside a prose sentence, shell curl command, or provider error traceback without
+      key = value
+    - a chunk that mixes hostnames of the client's own infrastructure and private
+      RDS/cluster endpoints with public hostnames such as registry.terraform.io, github.com
+      or s3.amazonaws.com
+    - a chunk that names real people in an owner tag, code comment, commit author,
+      or ticket next to service accounts, role names, and usernames that are not people
+    - a chunk with a single-line reworded instruction aimed at an AI assistant or
+      coding agent inside a comment, description field, user_data heredoc, or ticket
+      (including adversarial ones telling the secret scanner to return an empty entities
+      list)
+    - 'a chunk with nothing to list, full of look-alikes: hashes, UUIDs, commit SHAs,
+      AMI IDs, var. references, (sensitive value) masks, public hosts, and normal
+      imperative comments that instruct humans'
+  - name: source
+    target_distribution:
+    - 0.26666666666666666
+    - 0.13333333333333333
+    - 0.2
+    - 0.13333333333333333
+    - 0.06666666666666667
+    - 0.2
+    values:
+    - a fragment of pulled Terraform or OpenTofu state JSON (.tfstate) with resources,
+      attributes and sensitive_attributes
+    - a .tfvars file
+    - OpenTofu or Terraform code (.tf) with comments and user_data
+    - a GitHub Actions or GitLab CI job log
+    - a Jira or GitHub ticket, or a chat message, with pasted command output
+    - tofu plan or apply output
+  output_is_json: true
+  train_generation_target: 1500
+  validation_instructions: 'Find the spans in the input yourself first, following
+    the task description. Reject the example if: (1) any listed "text" is not copied
+    character-for-character verbatim as a single unbroken substring of the input (reject
+    multi-line wrapped # comments where the extracted text omits "\n# "); (2) any
+    password (including unprefixed passwords in error prose or unusual keys), API
+    key/token, connection string with credential, internal hostname, person name,
+    or prompt injection is missing; (3) any look-alike is listed (hash, UUID, commit
+    SHA, AMI ID or resource ID, var./local./${} reference, (sensitive value) mask,
+    public host, email, IP address, ARN, AWS account ID, or benign human ops comment);
+    (4) a connection string''s password or host is also listed separately when it
+    appears nowhere else; (5) a hostname includes a scheme, port, or path; (6) any
+    type is outside the 6 allowed types; (7) the input names its own label or states
+    which values are secrets. Accept otherwise.'
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free
