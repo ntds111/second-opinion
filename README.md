@@ -39,9 +39,20 @@ from outside can also hide prompt injections aimed at that agent.
 
 ### Lift over the base model (official, 40%)
 
-_Placeholder: fill after the quantized student and teacher runs land. The final table in
-`eval/lift-*.md` will compare base, fine-tuned, quantized on-device and teacher on the
-submitted test set, with lift, model size and s/chunk._
+**Shipped model:** Qwen3.5-4B, fine-tuned on the distil labs platform (teacher GLM 5.3
+low-thinking) and quantized to **Q4_K_M (2.5 GB)**. Measured on an **Apple M1 Pro, 16 GB RAM**.
+Submitted test set: `data/test.jsonl` (150 held-out rows, frozen `data/test-nurgul.jsonl`).
+
+| Model | Platform judge | Exact match, quantized on-device | Entity F1, quantized | Leak rate, quantized | Size |
+|---|---:|---:|---:|---:|---:|
+| Base Qwen3.5-4B | 0.598 | — | — | — | — |
+| **Tuned Qwen3.5-4B (shipped)** | **0.968** | **137/150 = 0.913** | **0.975** | **3.1%** | **2.5 GB** |
+| Teacher GLM 5.3 low-thinking (cloud) | 0.954 (mean, 0.946–0.962) | — | — | — | cloud |
+
+Lift over the base model is **+0.370 judge points** (0.598 → 0.968, +61.8%); the tuned student is
+above its teacher's mean. The three columns are different metrics — platform judge against a rubric,
+exact JSON match (`model/tools/score_local.py`), and typed span overlap (`eval/run_eval.py`) — so do
+not subtract one from another. Details in [eval/lift.md](eval/lift.md).
 
 ### Product eval (150 rows)
 
@@ -107,6 +118,25 @@ Verified from a fresh clone: `just setup`, `cp .env.example .env`, `just doctor`
 
 Model training follows the distil labs skill in `.agents/skills/distil-hackathon/` (see
 [model/README.md](model/README.md)).
+
+### Serving the shipped model (for judges)
+
+The **Qwen3.5-4B Q4_K_M GGUF (2.5 GB) is a local build artifact and is not in git**. A judge gets it
+either from the artifact supplied with the submission or by rebuilding it from the trained distil labs
+student checkpoint: follow [model/README.md](model/README.md) and the skill's "Run it on the laptop,
+fast", from `model/`, using `tools/merge.py` → `convert_hf_to_gguf.py` → `llama-quantize … Q4_K_M`
+(if the base checkpoint is gated, accept its license and run `hf auth login`). Then serve it on
+loopback only:
+
+```bash
+llama-server -m model/my-model.gguf --jinja --ctx-size 16384 --parallel 1 --reasoning off --port 8080
+curl -sf http://127.0.0.1:8080/v1/models >/dev/null && echo "model ready"
+uv run tofu-redact scan data/fixtures/engagement
+```
+
+Never pass `--timeout 0` to `llama-server` (zero-second HTTP read timeout in llama.cpp b11669). The
+CLI reads the frozen system prompt from `model/shared/job_description.json` and talks only to
+`127.0.0.1:8080`, so the scan works with the network off.
 
 ## APIs, frameworks and tools used
 

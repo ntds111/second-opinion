@@ -50,9 +50,9 @@ On screen: `uv run tofu-redact scan data/fixtures/engagement`, then `cat data/fi
 
 ### 1:10–1:35 — scores
 
-Voiceover: "Teacher [0.95], base [0.60], tuned student [0.97] on the judge. On this laptop, the [2.5 GB] quantized student matches [137 of 150] rows. Different metrics; cloud teacher, offline student."
+Voiceover: "Teacher 0.95, base 0.60, tuned student 0.97 on the judge. On this laptop, the 2.5 GB quantized student matches 137 of 150 rows. Different metrics; cloud teacher, offline student."
 
-On screen: `eval/lift-nurgul.md` table. Bracketed values are provisional until Pick 2 fixes the model and the submitted test set.
+On screen: `eval/lift.md` table (final Pick 2 numbers).
 
 ### 1:35–1:50 — one iteration
 
