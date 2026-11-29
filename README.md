@@ -5,9 +5,6 @@ Built at Big Berlin Hack 2026 · Track: distil labs "Going Offline"
 
 **Demo video (2 min):** _Sunday_
 
-<!-- Jury checklist: README with setup + docs of ALL APIs/frameworks/tools used + enough technical docs
-     + public repo + 2-min video. Fill every section below by Sunday 12:30 (M5). -->
-
 > **Status:** being built at Big Berlin Hack 2026, Nov 28–29.
 
 ## The problem
@@ -26,11 +23,16 @@ from outside can also hide prompt injections aimed at that agent.
 3. Secrets become placeholders (`[PASSWORD_1]`) and internal hosts become stable pseudonyms
    (`db-host-1`). The originals stay in a local, encrypted vault.
 
-<!-- 3–5 bullets mapped to the judging: lift over the base model (40%), usefulness (30%), creativity (30%). -->
-
 ## How it works
 
-<!-- Architecture diagram (Mermaid is fine) and the key design decisions. Source: PLAN.md section 4. -->
+`chunker.py` splits each file into ~40-line / ~1,500-character chunks, keeping file and line numbers.
+`regex_rules.py` runs our regexes plus Betterleaks, reads `.tfstate` `sensitive_attributes` and known secret attributes, and flags/strips hidden Unicode (zero-width, bidi, tag characters).
+`detect.py` asks the local model on `127.0.0.1` for typed findings and can only add to that pattern set, never remove, so known shapes are always masked.
+`redact.py` merges regex ∪ model spans and replaces each value consistently across files with `[PASSWORD_1]`, `[PROMPT_INJECTION_1]` or a role-hinted host such as `db-host-1`.
+The redacted HCL/JSON must still parse; the agent only opens the redacted copy (or PR comment), and stderr carries counts, never original values.
+Fail-closed: if the model is down, returns invalid JSON or the prompt is missing, `detect()` raises `DetectorUnavailable` and the pattern findings stand.
+`vault.py` stores the placeholder→original map in a local encrypted file outside the repo; `tofu-redact reveal` needs a Vonage Verify code and stays locked offline.
+`stats.py` writes per-run/per-file/label counts and every reveal attempt (granted/denied/locked) to embedded ClickHouse; `tofu-redact stats` queries them.
 
 ## Evaluation / results
 
@@ -90,8 +92,7 @@ pattern detectors 0%; the base model flags a non-injection row 2.6% of the time,
 | **Google Gemini** | Cloud LLM (`gemini-4-carbon`, fallback `gemini-4-hydrogen`) | `eval/detectors.py` (`GeminiDetector`); model IDs in `eval/config.toml` | Non-offline reference column showing how the small model compares to a big cloud model. Sees synthetic test rows only and is never in the redaction path |
 | **ClickHouse** (chDB) | ClickHouse's engine embedded in our Python process: no server, works offline | `src/tofu_redact/stats.py` (schema per PLAN.md §9), `tofu-redact stats` in `src/tofu_redact/cli.py`, `scripts/check_clickhouse.py` (`just check-clickhouse`) | Stats and audit trail: counts per run/file/label/detector and every reveal attempt (granted/denied/locked). Queried offline by `tofu-redact stats`. Never stores original secret values |
 | **Vonage** Verify v2 | SMS one-time codes for two-factor authentication | `src/tofu_redact/vault.py` (Fernet vault, reveal gate), `scripts/check_vonage.py` (shared httpx calls, `just check-vonage`), `tofu-redact reveal` in `src/tofu_redact/cli.py` | A phone code is required before `tofu-redact reveal` shows an original secret; attempts are audited in ClickHouse. Without keys/network, reveal stays locked |
-| **Google Cloud** | Secret Manager plus Workload Identity Federation for CI keys | Draft IaC in `infra/gcp/` (`main.tf`, `README.md`); workflow wiring is pending issue #33 | Lets the GitHub Action read API keys without long-lived credentials; original values stay local. Draft only — not applied |
-| **Aikido** | Security scanner for the "Most Secure Build" side challenge | No code yet; scan is run from the Aikido dashboard (screenshot pending) | Catch real issues in a public repo; counts only if organizers confirm |
+| **Google Cloud** | Secret Manager plus Workload Identity Federation for CI keys | IaC draft in `infra/gcp`, not deployed (`main.tf`, `README.md`); workflow wiring is pending issue #33 | Lets the GitHub Action read API keys without long-lived credentials; original values stay local |
 
 ## Setup
 
@@ -140,19 +141,42 @@ CLI reads the frozen system prompt from `model/shared/job_description.json` and 
 
 ## APIs, frameworks and tools used
 
-<!-- Everything: SDKs, frameworks, hosted services, models, datasets. -->
+| API / framework / tool | Version / ID | Where used |
+|---|---|---|
+| distil labs CLI | `distil` 0.43.0 | Dataset upload/generation, teacher evals, SLM training and `distil slm download`, driven from `.agents/skills/distil-hackathon/` and [model/README.md](model/README.md) |
+| distil labs platform | hosted jobs (GLM 5.3 teacher, ≤4B students) | Same flows; no local GPUs. Job logs and artifacts in `model/tofu-redact-detector-*/` |
+| distil labs hackathon skill | upstream hackathon commit `fd8cb8a` | `.agents/skills/distil-hackathon/`, linked into `.claude/skills/` by `just skills-link` |
+| GLM 5.3 | `zai.glm-5.3-low-thinking` | Teacher for generated rows and judge in the model logs and [eval/lift.md](eval/lift.md) |
+| Qwen3.5 | 4B shipped, Q4_K_M, 2.5 GB (2B also trained) | `model/tofu-redact-detector-*/`, the local GGUF served on port 8080 and used through `detect()` |
+| llama.cpp | b11669 | `scripts/setup/install-tools-macos.sh`; `llama-server` on `127.0.0.1:8080`, `llama-quantize`, `convert_hf_to_gguf.py` |
+| Betterleaks | 1.10.1 (local binary) | `src/tofu_redact/betterleaks.py` pattern pass; offline, no config inherited from the environment |
+| chDB / ClickHouse | chdb 4.4.0 (chdb-core 26.9.0) | `src/tofu_redact/stats.py`, `just check-clickhouse`; embedded, no server |
+| Vonage Verify v2 | API v2 (plain HTTPS, no SDK) | `scripts/check_vonage.py`, `src/tofu_redact/vault.py`, `tofu-redact reveal` |
+| Gemini API | `google-genai` 3.3.0; `gemini-4-carbon`, fallback `gemini-4-hydrogen` | `eval/detectors.py`, `eval/config.toml`; reference column only, never in the redaction path |
+| OpenTofu | v1.13.9 | `infra/main.tf`, `infra/gcp/`, `action.yml`, `.github/workflows/demo-plan.yml` |
+| GitHub Actions | SHA-pinned: `actions/checkout` v7.0.1, `opentofu/setup-opentofu` v2.0.2, `astral-sh/setup-uv` v10.4.0, `actions/github-script` v9.0.0, `google-github-actions/auth` v3.0.0 | `.github/workflows/demo-plan.yml`, `action.yml`, `infra/gcp/README.md` |
+| uv | 0.10.10 | `pyproject.toml`, `uv.lock`, `eval/run_eval.py.lock`, `justfile` |
+| Python | 3.12.5 (requires `>=3.12,<3.13`) | CLI, tests and eval scripts |
+| cryptography | 50.0.2 | `src/tofu_redact/vault.py` (Fernet-encrypted placeholder map) |
+| httpx | 0.28.1 | `src/tofu_redact/detect.py` (loopback llama-server) and `scripts/check_vonage.py` |
+| pydantic | 2.14.3 | `src/tofu_redact/detect.py` response validation |
+| pytest | 9.2.0 (dev) | `tests/`, `uv run pytest -q` |
+| ruff | 0.17.5 (dev) | lint configuration in `pyproject.toml` |
+| uv_build | `>=0.10.10,<0.11` | build backend in `pyproject.toml` |
+| gitleaks | 8.30.1 | `just scan`, `.gitleaks.toml` |
+| trivy | 0.76.2 | `just scan` |
+| just | 1.59.0 | `justfile`: `setup`, `doctor`, `scan`, `notify`, `check-*` |
 
 ## Security
 
-<!-- Aikido report screenshot (docs/security/aikido-report.png), threat model, mitigations, how secrets are handled. -->
-
 **Fake secrets in our data, on purpose.** The training and test data hold synthetic, realistically shaped
-secrets, because detecting them is the product. No real secret or real person is anywhere in the repo. So
-that scanners show only real issues, [.gitleaks.toml](.gitleaks.toml) skips exactly these paths and scans
-everything else with gitleaks' default rules: `data/`, `model/shared/`, `model/tofu-redact-detector-*/`,
-`eval/fixtures/` and `eval/errors.md`.
+secrets, because detecting them is the product. No real secret or real person is anywhere in the repo.
 
-<!-- TODO (Aikido owner): ignore the same paths in Aikido, then say so here. -->
+- **Offline-only model calls.** `src/tofu_redact/detect.py` talks only to `http://127.0.0.1:8080/v1`, with environment proxies ignored and redirects disabled. Temperature is 0, thinking is off, and the frozen prompt is read from `model/shared/job_description.json` at runtime. The Gemini column in `eval/` is a research reference and never enters the redaction path.
+- **Fail-closed redaction.** The model can only add typed findings; it never removes pattern findings. If the server is down, returns invalid JSON or the prompt is missing, `detect()` raises `DetectorUnavailable` and the regex/Betterleaks findings still mask the text. Spans that are not exact substrings of the chunk are dropped.
+- **Encrypted vault outside the repo.** `src/tofu_redact/vault.py` keeps the placeholder→original map in a local Fernet-encrypted file (cryptography 50.0.2), never in git or Terraform state. `tofu-redact reveal` requires a Vonage Verify code; offline it stays locked, and every grant/deny/lock is recorded in ClickHouse.
+- **Scan the tree, ignore only fixtures.** `just scan` runs gitleaks 8.30.1 and trivy 0.76.2. [.gitleaks.toml](.gitleaks.toml) extends the default rules and allowlists only `data/`, `model/shared/`, `model/tofu-redact-detector-*/`, `eval/fixtures/`, `eval/errors.md`, plus one historical commit/file/regex for a fake token. Generated rows with realistic shapes stay local.
+- **Push protection and CI.** GitHub push protection rejected a fake `ghp_` token created as test data; we did not bypass it — the allowlist is scoped to that historical commit. The demo workflow sets top-level `permissions: {}` and job-level `contents: read` / `pull-requests: write`, runs only on same-repo PRs, and pins every action to a commit SHA with `persist-credentials: false`.
 
 ## What we learned
 
