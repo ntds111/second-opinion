@@ -41,6 +41,8 @@ select = ["E", "F", "I", "UP", "B", "S", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 # Tests use assert and build fake secrets on purpose.
 "tests/**" = ["S101", "S105", "S106", "S603"]
+# The URL is always our fixed Vonage Verify endpoint (or that endpoint plus a request id).
+"scripts/check_vonage.py" = ["S310"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

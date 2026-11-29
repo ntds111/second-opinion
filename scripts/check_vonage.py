@@ -57,14 +57,20 @@ to = to[1:] if to.startswith("+") else to[2:] if to.startswith("00") else to
 if not to.isdigit():
     sys.exit("VONAGE_VERIFY_TO must be a phone number in E.164 form, e.g. 4915112345678")
 if to.startswith("0"):
-    sys.exit("VONAGE_VERIFY_TO starts with 0: replace the leading 0 with your country code "
-             "(Germany: 0151... becomes 49151...).")
+    sys.exit(
+        "VONAGE_VERIFY_TO starts with 0: replace the leading 0 with your country code "
+        "(Germany: 0151... becomes 49151...)."
+    )
 
-status, data = call("POST", API, {
-    "brand": "tofu-redact",
-    "code_length": 6,
-    "workflow": [{"channel": "sms", "to": to}],
-})
+status, data = call(
+    "POST",
+    API,
+    {
+        "brand": "tofu-redact",
+        "code_length": 6,
+        "workflow": [{"channel": "sms", "to": to}],
+    },
+)
 if status not in (200, 202) or "request_id" not in data:
     sys.exit("Start failed. " + explain(status, data))
 print(f"Code sent by SMS to the number ending in ...{to[-2:]}.")
