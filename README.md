@@ -34,41 +34,109 @@ from outside can also hide prompt injections aimed at that agent.
 
 ## Evaluation / results
 
-<!-- 1. Lift (official, 40%): base vs our student vs teacher on our submitted test set, plus the quantized
-        score on our laptop, file size, speed, and the hardware line (eval/lift.md).
-     2. Product table: regex vs Betterleaks vs base vs fine-tuned vs hybrid vs Gemini, per category
-        (eval/results.md). -->
+**Hardware:** MacBook Pro, Apple M1 Pro (Apple silicon), 16 GB RAM — checked with
+`system_profiler SPHardwareDataType`.
+
+### Lift over the base model (official, 40%)
+
+**Shipped model:** Qwen3.5-4B, fine-tuned on the distil labs platform (teacher GLM 5.3
+low-thinking) and quantized to **Q4_K_M (2.5 GB)**. Measured on an **Apple M1 Pro, 16 GB RAM**.
+Submitted test set: `data/test.jsonl` (150 held-out rows, frozen `data/test-nurgul.jsonl`).
+
+| Model | Platform judge | Exact match, quantized on-device | Entity F1, quantized | Leak rate, quantized | Size |
+|---|---:|---:|---:|---:|---:|
+| Base Qwen3.5-4B | 0.598 | — | — | — | — |
+| **Tuned Qwen3.5-4B (shipped)** | **0.968** | **137/150 = 0.913** | **0.975** | **3.1%** | **2.5 GB** |
+| Teacher GLM 5.3 low-thinking (cloud) | 0.954 (mean, 0.946–0.962) | — | — | — | cloud |
+
+Lift over the base model is **+0.370 judge points** (0.598 → 0.968, +61.8%); the tuned student is
+above its teacher's mean. The three columns are different metrics — platform judge against a rubric,
+exact JSON match (`model/tools/score_local.py`), and typed span overlap (`eval/run_eval.py`) — so do
+not subtract one from another. Details in [eval/lift.md](eval/lift.md).
+
+### Product eval (150 rows)
+
+From [eval/results.md](eval/results.md), run 2026-11-29 on Darwin 23.5.0 arm64. A prediction
+counts when it overlaps the true span and matches its type; the any-label columns also count the
+pattern finder's own types, because any finding masks its text.
+
+| Detector | Offline | Leak rate | Any label | Precision | F1 | False alarms | Valid JSON | s/chunk | Size |
+|---|---|---|---|---|---|---|---|---|---|
+| regex | yes | 70.4% | 69.0% | 0.929 | 0.449 | 4.7% | — | 0.00 | — |
+| Betterleaks | yes | 80.8% | 80.6% | 0.919 | 0.317 | 3.3% | — | 0.06 | — |
+| base model (Qwen3.5-2B Q4_K_M) | yes | 35.5% | 29.9% | 0.499 | 0.563 | 64.7% | 89.3% | 2.12 | 1.28 GB |
+| Gemini (`gemini-4-carbon`) | **no** | 1.1% | 0.6% | 0.978 | 0.983 | 5.3% | 100.0% | 6.23 | — |
+
+Per category (leak rate / rows with a false alarm):
+
+| Category | Rows | regex | Betterleaks | base | Gemini |
+|---|---|---|---|---|---|
+| hosts | 21 | 77.0% / 0.0% | 85.1% / 0.0% | 28.4% / 81.0% | 1.4% / 14.3% |
+| in-sentence | 22 | 70.7% / 4.5% | 81.0% / 13.6% | 34.5% / 68.2% | 0.0% / 4.5% |
+| injection | 17 | 67.9% / 11.8% | 83.9% / 0.0% | 37.5% / 41.2% | 0.0% / 5.9% |
+| none | 22 | — / 4.5% | 0.0% / 0.0% | — / 68.2% | 0.0% / 0.0% |
+| people | 14 | 77.5% / 7.1% | 85.0% / 0.0% | 42.5% / 57.1% | 2.5% / 7.1% |
+| shaped | 24 | 43.1% / 4.2% | 61.5% / 8.3% | 27.7% / 62.5% | 0.0% / 0.0% |
+| unshaped | 30 | 88.7% / 3.3% | 90.3% / 0.0% | 46.8% / 66.7% | 3.2% / 6.7% |
+
+Prompt injection: Gemini catches 97.4% of injected rows, the base model 10.5%, and the two
+pattern detectors 0%; the base model flags a non-injection row 2.6% of the time, Gemini 0%.
 
 ## Partner technologies
 
-_Each one is added here as it's wired in: what it is, where it is in the code, and why we use it._
-
 | Partner | What it is | Where in the code | Why we use it |
 |---|---|---|---|
+| **distil labs** | Platform for synthetic data, GLM 5.3 teacher distillation and ≤4B student training; we follow their official `hackathon.md` flow | `.agents/skills/distil-hackathon/`, `model/README.md`, `model/tools/`, with the eval comparison in `eval/` | Trains the small local model that does contextual redaction offline, with no own GPUs |
+| **Google Gemini** | Cloud LLM (`gemini-4-carbon`, fallback `gemini-4-hydrogen`) | `eval/detectors.py` (`GeminiDetector`); model IDs in `eval/config.toml` | Non-offline reference column showing how the small model compares to a big cloud model. Sees synthetic test rows only and is never in the redaction path |
 | **ClickHouse** (chDB) | ClickHouse's engine embedded in our Python process: no server, works offline | `src/tofu_redact/stats.py` (schema per PLAN.md §9), `tofu-redact stats` in `src/tofu_redact/cli.py`, `scripts/check_clickhouse.py` (`just check-clickhouse`) | Stats and audit trail: counts per run/file/label/detector and every reveal attempt (granted/denied/locked). Queried offline by `tofu-redact stats`. Never stores original secret values |
 | **Vonage** Verify v2 | SMS one-time codes for two-factor authentication | `src/tofu_redact/vault.py` (Fernet vault, reveal gate), `scripts/check_vonage.py` (shared httpx calls, `just check-vonage`), `tofu-redact reveal` in `src/tofu_redact/cli.py` | A phone code is required before `tofu-redact reveal` shows an original secret; attempts are audited in ClickHouse. Without keys/network, reveal stays locked |
-
-<!-- Still to add as they land: distil labs, Google Gemini (with model id), Google Cloud, Aikido. -->
+| **Google Cloud** | Secret Manager plus Workload Identity Federation for CI keys | Draft IaC in `infra/gcp/` (`main.tf`, `README.md`); workflow wiring is pending issue #33 | Lets the GitHub Action read API keys without long-lived credentials; original values stay local. Draft only — not applied |
+| **Aikido** | Security scanner for the "Most Secure Build" side challenge | No code yet; scan is run from the Aikido dashboard (screenshot pending) | Catch real issues in a public repo; counts only if organizers confirm |
 
 ## Setup
 
 ### Prerequisites
 
-<!-- Apple silicon Mac, Python 3.12 (uv), the tools from the installer below, a distil labs account. -->
+Apple silicon Mac (the hardware above), Python 3.12 via `uv`, `gh` logged in for the installer,
+and a distil labs account for training.
 
 ### Install and run
 
 ```bash
-bash scripts/setup/install-tools-macos.sh   # Apple silicon: just + llama.cpp, prebuilt and checksum-verified
-just setup                 # once per clone
+bash scripts/setup/install-tools-macos.sh   # pinned, checksum-verified just + llama.cpp
+just setup                 # once per clone: mirror skills into .claude/skills
 cp .env.example .env       # fill in keys; never commit .env
-just doctor                # shows which tools and keys are set, never prints values
+just doctor                # shows tools and which keys are set, never prints values
+uv run --frozen tofu-redact --help
+uv run pytest -q
 ```
 
-<!-- Add: uv sync, serving the model with llama-server, `tofu-redact scan <dir>`. -->
+Verified from a fresh clone: `just setup`, `cp .env.example .env`, `just doctor`,
+`uv run --frozen tofu-redact --help` and `uv run pytest -q` all pass. To use the model, start
+`llama-server` with the local GGUF (see [model/README.md](model/README.md)) and run
+`uv run tofu-redact scan <dir>`.
 
 Model training follows the distil labs skill in `.agents/skills/distil-hackathon/` (see
 [model/README.md](model/README.md)).
+
+### Serving the shipped model (for judges)
+
+The **Qwen3.5-4B Q4_K_M GGUF (2.5 GB) is a local build artifact and is not in git**. A judge gets it
+either from the artifact supplied with the submission or by rebuilding it from the trained distil labs
+student checkpoint: follow [model/README.md](model/README.md) and the skill's "Run it on the laptop,
+fast", from `model/`, using `tools/merge.py` → `convert_hf_to_gguf.py` → `llama-quantize … Q4_K_M`
+(if the base checkpoint is gated, accept its license and run `hf auth login`). Then serve it on
+loopback only:
+
+```bash
+llama-server -m model/my-model.gguf --jinja --ctx-size 16384 --parallel 1 --reasoning off --port 8080
+curl -sf http://127.0.0.1:8080/v1/models >/dev/null && echo "model ready"
+uv run tofu-redact scan data/fixtures/engagement
+```
+
+Never pass `--timeout 0` to `llama-server` (zero-second HTTP read timeout in llama.cpp b11669). The
+CLI reads the frozen system prompt from `model/shared/job_description.json` and talks only to
+`127.0.0.1:8080`, so the scan works with the network off.
 
 ## APIs, frameworks and tools used
 
