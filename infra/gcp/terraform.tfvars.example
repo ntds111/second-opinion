@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars locally. terraform.tfvars is gitignored; never put secret values here.
+
+project_id = "your-gcp-project-id"
+
+# Stronger anti-spoofing: look these up once and use the numeric IDs instead of
+# the names above. Find them with:
+#   gh api users/ntds111 --jq .id
+#   gh api repos/ntds111/second-opinion --jq .id
+# github_owner_id      = "12345678"
+# github_repository_id = "123456789"
+
+# Keep both events for the redacted-plan workflow (PR trigger) and pushes.
+allowed_event_names = ["pull_request", "push"]
