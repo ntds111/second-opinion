@@ -1,0 +1,54 @@
+[project]
+name = "tofu-redact"
+version = "0.1.0"
+description = "Offline redaction of secrets, internal hosts, names and prompt injections in OpenTofu/Terraform files and output"
+readme = "README.md"
+license = "LicenseRef-All-Rights-Reserved"
+requires-python = ">=3.12,<3.13"
+# httpx and pydantic are for src/tofu_redact/detect.py (agent C): the local llama-server client.
+# chdb is the embedded ClickHouse engine for stats.py: no server, no network, offline only.
+# The rest of src/tofu_redact/ uses only the standard library.
+dependencies = [
+    "chdb==4.4.0",
+    "httpx==0.28.1",
+    "pydantic==2.14.3",
+]
+
+[project.scripts]
+tofu-redact = "tofu_redact.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.10,<0.11"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Only resolve releases at least two weeks old (supply-chain safety, same cutoff as the justfile).
+exclude-newer = "2026-11-14T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Third-party distil labs scripts, kept byte-for-byte unmodified.
+extend-exclude = ["model/tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert and build fake secrets on purpose.
+"tests/**" = ["S101", "S105", "S106", "S603"]
+# The URL is always our fixed Vonage Verify endpoint (or that endpoint plus a request id).
+"scripts/check_vonage.py" = ["S310"]
+# SQL uses fixed identifiers and _lit()-escaped values; no user SQL is ever concatenated.
+"src/tofu_redact/stats.py" = ["S608"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Don't write test IDs (which embed fake secrets) into .pytest_cache: gitleaks scans the working tree.
+addopts = "-q -p no:cacheprovider"

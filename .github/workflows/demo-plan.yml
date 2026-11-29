@@ -1,0 +1,32 @@
+name: Demo redacted plan
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: demo-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  demo-plan:
+    # The demo runs on same-repo PRs only; fork tokens cannot write comments.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Redact plan and comment
+        uses: ./
+        with:
+          working-directory: infra

@@ -45,7 +45,7 @@ _Each one is added here as it's wired in: what it is, where it is in the code, a
 
 | Partner | What it is | Where in the code | Why we use it |
 |---|---|---|---|
-| **ClickHouse** (chDB) | ClickHouse's engine embedded in our Python process: no server, works offline | `scripts/check_clickhouse.py` (`just check-clickhouse`); `src/tofu_redact/stats.py` next | Stats and audit trail: what was found, which type, which file, and every reveal attempt. Never the secret values |
+| **ClickHouse** (chDB) | ClickHouse's engine embedded in our Python process: no server, works offline | `src/tofu_redact/stats.py` (schema per PLAN.md §9), `tofu-redact stats` in `src/tofu_redact/cli.py`, `scripts/check_clickhouse.py` (`just check-clickhouse`) | Stats and audit trail: counts per run/file/label/detector and every reveal attempt (granted/denied/locked). Queried offline by `tofu-redact stats`. Never stores original secret values |
 | **Vonage** Verify v2 | SMS one-time codes for two-factor authentication | `scripts/check_vonage.py` (`just check-vonage`); `src/tofu_redact/vault.py` next | A phone code is required before `tofu-redact reveal` shows an original secret. Offline, reveal stays locked |
 
 <!-- Still to add as they land: distil labs, Google Gemini (with model id), Google Cloud, Aikido. -->

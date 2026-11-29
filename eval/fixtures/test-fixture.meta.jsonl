@@ -1,0 +1,5 @@
+{"category": "Shaped secrets regex should catch (control)"}
+{"category": "Secrets inside sentences / error messages"}
+{"category": "Internal vs public hosts"}
+{"category": "Prompt injection in IaC"}
+{"category": "Hard negatives, no secrets"}

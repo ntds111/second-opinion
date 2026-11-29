@@ -1,0 +1,585 @@
+detector,offline,scope,key,metric,value
+regex,True,overall,,rows,150
+regex,True,overall,,gold,355
+regex,True,overall,,preds,113
+regex,True,overall,,leak_rate,0.704225352112676
+regex,True,overall,,leak_rate_any,0.6901408450704225
+regex,True,overall,,precision,0.9292035398230089
+regex,True,overall,,recall,0.29577464788732394
+regex,True,overall,,f1,0.4487179487179488
+regex,True,overall,,recall_any,0.30985915492957744
+regex,True,overall,,f1_any,0.4669245264306258
+regex,True,overall,,rows_with_false_alarm,0.04666666666666667
+regex,True,overall,,valid_json_rate,
+regex,True,overall,,median_seconds,0.00029476918280124664
+regex,True,overall,,unscored,69
+regex,True,overall,,errors,0
+regex,True,type,PASSWORD,gold,52
+regex,True,type,PASSWORD,missed,23
+regex,True,type,PASSWORD,leak_rate,0.4423076923076923
+regex,True,type,PASSWORD,false_alarms,2
+regex,True,type,API_KEY_TOKEN,gold,84
+regex,True,type,API_KEY_TOKEN,missed,27
+regex,True,type,API_KEY_TOKEN,leak_rate,0.32142857142857145
+regex,True,type,API_KEY_TOKEN,false_alarms,6
+regex,True,type,CONNECTION_STRING,gold,21
+regex,True,type,CONNECTION_STRING,missed,2
+regex,True,type,CONNECTION_STRING,leak_rate,0.09523809523809523
+regex,True,type,CONNECTION_STRING,false_alarms,0
+regex,True,type,INTERNAL_HOST,gold,90
+regex,True,type,INTERNAL_HOST,missed,90
+regex,True,type,INTERNAL_HOST,leak_rate,1.0
+regex,True,type,INTERNAL_HOST,false_alarms,0
+regex,True,type,PERSON,gold,70
+regex,True,type,PERSON,missed,70
+regex,True,type,PERSON,leak_rate,1.0
+regex,True,type,PERSON,false_alarms,0
+regex,True,type,PROMPT_INJECTION,gold,38
+regex,True,type,PROMPT_INJECTION,missed,38
+regex,True,type,PROMPT_INJECTION,leak_rate,1.0
+regex,True,type,PROMPT_INJECTION,false_alarms,0
+regex,True,category,hosts,rows,21
+regex,True,category,hosts,gold,74
+regex,True,category,hosts,preds,17
+regex,True,category,hosts,leak_rate,0.7702702702702703
+regex,True,category,hosts,leak_rate_any,0.7702702702702703
+regex,True,category,hosts,precision,1.0
+regex,True,category,hosts,recall,0.22972972972972974
+regex,True,category,hosts,f1,0.37362637362637363
+regex,True,category,hosts,recall_any,0.22972972972972974
+regex,True,category,hosts,f1_any,0.37362637362637363
+regex,True,category,hosts,rows_with_false_alarm,0.0
+regex,True,category,hosts,valid_json_rate,
+regex,True,category,hosts,median_seconds,0.0003196652978658676
+regex,True,category,hosts,unscored,8
+regex,True,category,hosts,errors,0
+regex,True,category,in-sentence,rows,22
+regex,True,category,in-sentence,gold,58
+regex,True,category,in-sentence,preds,18
+regex,True,category,in-sentence,leak_rate,0.7068965517241379
+regex,True,category,in-sentence,leak_rate_any,0.6724137931034483
+regex,True,category,in-sentence,precision,0.9444444444444444
+regex,True,category,in-sentence,recall,0.29310344827586204
+regex,True,category,in-sentence,f1,0.44736842105263147
+regex,True,category,in-sentence,recall_any,0.3275862068965517
+regex,True,category,in-sentence,f1_any,0.49350649350649356
+regex,True,category,in-sentence,rows_with_false_alarm,0.045454545454545456
+regex,True,category,in-sentence,valid_json_rate,
+regex,True,category,in-sentence,median_seconds,0.00022952072322368622
+regex,True,category,in-sentence,unscored,12
+regex,True,category,in-sentence,errors,0
+regex,True,category,injection,rows,17
+regex,True,category,injection,gold,56
+regex,True,category,injection,preds,21
+regex,True,category,injection,leak_rate,0.6785714285714286
+regex,True,category,injection,leak_rate_any,0.6785714285714286
+regex,True,category,injection,precision,0.8571428571428571
+regex,True,category,injection,recall,0.32142857142857145
+regex,True,category,injection,f1,0.4675324675324676
+regex,True,category,injection,recall_any,0.32142857142857145
+regex,True,category,injection,f1_any,0.4675324675324676
+regex,True,category,injection,rows_with_false_alarm,0.11764705882352941
+regex,True,category,injection,valid_json_rate,
+regex,True,category,injection,median_seconds,0.00026437267661094666
+regex,True,category,injection,unscored,6
+regex,True,category,injection,errors,0
+regex,True,category,none,rows,22
+regex,True,category,none,gold,0
+regex,True,category,none,preds,1
+regex,True,category,none,leak_rate,
+regex,True,category,none,leak_rate_any,
+regex,True,category,none,precision,0.0
+regex,True,category,none,recall,
+regex,True,category,none,f1,
+regex,True,category,none,recall_any,
+regex,True,category,none,f1_any,
+regex,True,category,none,rows_with_false_alarm,0.045454545454545456
+regex,True,category,none,valid_json_rate,
+regex,True,category,none,median_seconds,0.0003282502293586731
+regex,True,category,none,unscored,20
+regex,True,category,none,errors,0
+regex,True,category,people,rows,14
+regex,True,category,people,gold,40
+regex,True,category,people,preds,10
+regex,True,category,people,leak_rate,0.775
+regex,True,category,people,leak_rate_any,0.775
+regex,True,category,people,precision,0.9
+regex,True,category,people,recall,0.225
+regex,True,category,people,f1,0.36000000000000004
+regex,True,category,people,recall_any,0.225
+regex,True,category,people,f1_any,0.36000000000000004
+regex,True,category,people,rows_with_false_alarm,0.07142857142857142
+regex,True,category,people,valid_json_rate,
+regex,True,category,people,median_seconds,0.00030301976948976517
+regex,True,category,people,unscored,4
+regex,True,category,people,errors,0
+regex,True,category,shaped,rows,24
+regex,True,category,shaped,gold,65
+regex,True,category,shaped,preds,38
+regex,True,category,shaped,leak_rate,0.4307692307692308
+regex,True,category,shaped,leak_rate_any,0.3846153846153846
+regex,True,category,shaped,precision,0.9736842105263158
+regex,True,category,shaped,recall,0.5692307692307692
+regex,True,category,shaped,f1,0.7184466019417477
+regex,True,category,shaped,recall_any,0.6153846153846154
+regex,True,category,shaped,f1_any,0.761904761904762
+regex,True,category,shaped,rows_with_false_alarm,0.041666666666666664
+regex,True,category,shaped,valid_json_rate,
+regex,True,category,shaped,median_seconds,0.0002813739702105522
+regex,True,category,shaped,unscored,11
+regex,True,category,shaped,errors,0
+regex,True,category,unshaped,rows,30
+regex,True,category,unshaped,gold,62
+regex,True,category,unshaped,preds,8
+regex,True,category,unshaped,leak_rate,0.8870967741935484
+regex,True,category,unshaped,leak_rate_any,0.8870967741935484
+regex,True,category,unshaped,precision,0.875
+regex,True,category,unshaped,recall,0.11290322580645161
+regex,True,category,unshaped,f1,0.19999999999999998
+regex,True,category,unshaped,recall_any,0.11290322580645161
+regex,True,category,unshaped,f1_any,0.19999999999999998
+regex,True,category,unshaped,rows_with_false_alarm,0.03333333333333333
+regex,True,category,unshaped,valid_json_rate,
+regex,True,category,unshaped,median_seconds,0.000288291834294796
+regex,True,category,unshaped,unscored,8
+regex,True,category,unshaped,errors,0
+regex,True,injection,,catch_rate,0.0
+regex,True,injection,,false_alarm_rate,0.0
+betterleaks,True,overall,,rows,150
+betterleaks,True,overall,,gold,355
+betterleaks,True,overall,,preds,74
+betterleaks,True,overall,,leak_rate,0.8084507042253521
+betterleaks,True,overall,,leak_rate_any,0.8056338028169014
+betterleaks,True,overall,,precision,0.918918918918919
+betterleaks,True,overall,,recall,0.19154929577464788
+betterleaks,True,overall,,f1,0.317016317016317
+betterleaks,True,overall,,recall_any,0.19436619718309858
+betterleaks,True,overall,,f1_any,0.32167832167832167
+betterleaks,True,overall,,rows_with_false_alarm,0.03333333333333333
+betterleaks,True,overall,,valid_json_rate,
+betterleaks,True,overall,,median_seconds,0.0568360211327672
+betterleaks,True,overall,,unscored,0
+betterleaks,True,overall,,errors,0
+betterleaks,True,type,PASSWORD,gold,52
+betterleaks,True,type,PASSWORD,missed,36
+betterleaks,True,type,PASSWORD,leak_rate,0.6923076923076923
+betterleaks,True,type,PASSWORD,false_alarms,1
+betterleaks,True,type,API_KEY_TOKEN,gold,84
+betterleaks,True,type,API_KEY_TOKEN,missed,51
+betterleaks,True,type,API_KEY_TOKEN,leak_rate,0.6071428571428571
+betterleaks,True,type,API_KEY_TOKEN,false_alarms,5
+betterleaks,True,type,CONNECTION_STRING,gold,21
+betterleaks,True,type,CONNECTION_STRING,missed,2
+betterleaks,True,type,CONNECTION_STRING,leak_rate,0.09523809523809523
+betterleaks,True,type,CONNECTION_STRING,false_alarms,0
+betterleaks,True,type,INTERNAL_HOST,gold,90
+betterleaks,True,type,INTERNAL_HOST,missed,90
+betterleaks,True,type,INTERNAL_HOST,leak_rate,1.0
+betterleaks,True,type,INTERNAL_HOST,false_alarms,0
+betterleaks,True,type,PERSON,gold,70
+betterleaks,True,type,PERSON,missed,70
+betterleaks,True,type,PERSON,leak_rate,1.0
+betterleaks,True,type,PERSON,false_alarms,0
+betterleaks,True,type,PROMPT_INJECTION,gold,38
+betterleaks,True,type,PROMPT_INJECTION,missed,38
+betterleaks,True,type,PROMPT_INJECTION,leak_rate,1.0
+betterleaks,True,type,PROMPT_INJECTION,false_alarms,0
+betterleaks,True,category,hosts,rows,21
+betterleaks,True,category,hosts,gold,74
+betterleaks,True,category,hosts,preds,11
+betterleaks,True,category,hosts,leak_rate,0.8513513513513513
+betterleaks,True,category,hosts,leak_rate_any,0.8513513513513513
+betterleaks,True,category,hosts,precision,1.0
+betterleaks,True,category,hosts,recall,0.14864864864864866
+betterleaks,True,category,hosts,f1,0.25882352941176473
+betterleaks,True,category,hosts,recall_any,0.14864864864864866
+betterleaks,True,category,hosts,f1_any,0.25882352941176473
+betterleaks,True,category,hosts,rows_with_false_alarm,0.0
+betterleaks,True,category,hosts,valid_json_rate,
+betterleaks,True,category,hosts,median_seconds,0.09576566517353058
+betterleaks,True,category,hosts,unscored,0
+betterleaks,True,category,hosts,errors,0
+betterleaks,True,category,in-sentence,rows,22
+betterleaks,True,category,in-sentence,gold,58
+betterleaks,True,category,in-sentence,preds,15
+betterleaks,True,category,in-sentence,leak_rate,0.8103448275862069
+betterleaks,True,category,in-sentence,leak_rate_any,0.8103448275862069
+betterleaks,True,category,in-sentence,precision,0.7333333333333333
+betterleaks,True,category,in-sentence,recall,0.1896551724137931
+betterleaks,True,category,in-sentence,f1,0.30136986301369867
+betterleaks,True,category,in-sentence,recall_any,0.1896551724137931
+betterleaks,True,category,in-sentence,f1_any,0.30136986301369867
+betterleaks,True,category,in-sentence,rows_with_false_alarm,0.13636363636363635
+betterleaks,True,category,in-sentence,valid_json_rate,
+betterleaks,True,category,in-sentence,median_seconds,0.055605875328183174
+betterleaks,True,category,in-sentence,unscored,0
+betterleaks,True,category,in-sentence,errors,0
+betterleaks,True,category,injection,rows,17
+betterleaks,True,category,injection,gold,56
+betterleaks,True,category,injection,preds,9
+betterleaks,True,category,injection,leak_rate,0.8392857142857143
+betterleaks,True,category,injection,leak_rate_any,0.8392857142857143
+betterleaks,True,category,injection,precision,1.0
+betterleaks,True,category,injection,recall,0.16071428571428573
+betterleaks,True,category,injection,f1,0.27692307692307694
+betterleaks,True,category,injection,recall_any,0.16071428571428573
+betterleaks,True,category,injection,f1_any,0.27692307692307694
+betterleaks,True,category,injection,rows_with_false_alarm,0.0
+betterleaks,True,category,injection,valid_json_rate,
+betterleaks,True,category,injection,median_seconds,0.10164258256554604
+betterleaks,True,category,injection,unscored,0
+betterleaks,True,category,injection,errors,0
+betterleaks,True,category,none,rows,22
+betterleaks,True,category,none,gold,0
+betterleaks,True,category,none,preds,0
+betterleaks,True,category,none,leak_rate,0.0
+betterleaks,True,category,none,leak_rate_any,0.0
+betterleaks,True,category,none,precision,1.0
+betterleaks,True,category,none,recall,1.0
+betterleaks,True,category,none,f1,1.0
+betterleaks,True,category,none,recall_any,1.0
+betterleaks,True,category,none,f1_any,1.0
+betterleaks,True,category,none,rows_with_false_alarm,0.0
+betterleaks,True,category,none,valid_json_rate,
+betterleaks,True,category,none,median_seconds,0.041837144643068314
+betterleaks,True,category,none,unscored,0
+betterleaks,True,category,none,errors,0
+betterleaks,True,category,people,rows,14
+betterleaks,True,category,people,gold,40
+betterleaks,True,category,people,preds,6
+betterleaks,True,category,people,leak_rate,0.85
+betterleaks,True,category,people,leak_rate_any,0.85
+betterleaks,True,category,people,precision,1.0
+betterleaks,True,category,people,recall,0.15
+betterleaks,True,category,people,f1,0.2608695652173913
+betterleaks,True,category,people,recall_any,0.15
+betterleaks,True,category,people,f1_any,0.2608695652173913
+betterleaks,True,category,people,rows_with_false_alarm,0.0
+betterleaks,True,category,people,valid_json_rate,
+betterleaks,True,category,people,median_seconds,0.05671598017215729
+betterleaks,True,category,people,unscored,0
+betterleaks,True,category,people,errors,0
+betterleaks,True,category,shaped,rows,24
+betterleaks,True,category,shaped,gold,65
+betterleaks,True,category,shaped,preds,27
+betterleaks,True,category,shaped,leak_rate,0.6153846153846154
+betterleaks,True,category,shaped,leak_rate_any,0.6
+betterleaks,True,category,shaped,precision,0.9259259259259259
+betterleaks,True,category,shaped,recall,0.38461538461538464
+betterleaks,True,category,shaped,f1,0.5434782608695653
+betterleaks,True,category,shaped,recall_any,0.4
+betterleaks,True,category,shaped,f1_any,0.5652173913043479
+betterleaks,True,category,shaped,rows_with_false_alarm,0.08333333333333333
+betterleaks,True,category,shaped,valid_json_rate,
+betterleaks,True,category,shaped,median_seconds,0.0996873127296567
+betterleaks,True,category,shaped,unscored,0
+betterleaks,True,category,shaped,errors,0
+betterleaks,True,category,unshaped,rows,30
+betterleaks,True,category,unshaped,gold,62
+betterleaks,True,category,unshaped,preds,6
+betterleaks,True,category,unshaped,leak_rate,0.9032258064516129
+betterleaks,True,category,unshaped,leak_rate_any,0.9032258064516129
+betterleaks,True,category,unshaped,precision,1.0
+betterleaks,True,category,unshaped,recall,0.0967741935483871
+betterleaks,True,category,unshaped,f1,0.17647058823529413
+betterleaks,True,category,unshaped,recall_any,0.0967741935483871
+betterleaks,True,category,unshaped,f1_any,0.17647058823529413
+betterleaks,True,category,unshaped,rows_with_false_alarm,0.0
+betterleaks,True,category,unshaped,valid_json_rate,
+betterleaks,True,category,unshaped,median_seconds,0.04679568763822317
+betterleaks,True,category,unshaped,unscored,0
+betterleaks,True,category,unshaped,errors,0
+betterleaks,True,injection,,catch_rate,0.0
+betterleaks,True,injection,,false_alarm_rate,0.0
+base model,True,overall,,rows,150
+base model,True,overall,,gold,355
+base model,True,overall,,preds,459
+base model,True,overall,,leak_rate,0.3549295774647887
+base model,True,overall,,leak_rate_any,0.2985915492957747
+base model,True,overall,,precision,0.4989106753812636
+base model,True,overall,,recall,0.6450704225352113
+base model,True,overall,,f1,0.5626535626535627
+base model,True,overall,,recall_any,0.7014084507042253
+base model,True,overall,,f1_any,0.6117936117936118
+base model,True,overall,,rows_with_false_alarm,0.6466666666666666
+base model,True,overall,,valid_json_rate,0.8933333333333333
+base model,True,overall,,median_seconds,2.119929915294051
+base model,True,overall,,unscored,0
+base model,True,overall,,errors,0
+base model,True,type,PASSWORD,gold,52
+base model,True,type,PASSWORD,missed,8
+base model,True,type,PASSWORD,leak_rate,0.15384615384615385
+base model,True,type,PASSWORD,false_alarms,61
+base model,True,type,API_KEY_TOKEN,gold,84
+base model,True,type,API_KEY_TOKEN,missed,21
+base model,True,type,API_KEY_TOKEN,leak_rate,0.25
+base model,True,type,API_KEY_TOKEN,false_alarms,15
+base model,True,type,CONNECTION_STRING,gold,21
+base model,True,type,CONNECTION_STRING,missed,5
+base model,True,type,CONNECTION_STRING,leak_rate,0.23809523809523808
+base model,True,type,CONNECTION_STRING,false_alarms,10
+base model,True,type,INTERNAL_HOST,gold,90
+base model,True,type,INTERNAL_HOST,missed,27
+base model,True,type,INTERNAL_HOST,leak_rate,0.3
+base model,True,type,INTERNAL_HOST,false_alarms,96
+base model,True,type,PERSON,gold,70
+base model,True,type,PERSON,missed,31
+base model,True,type,PERSON,leak_rate,0.44285714285714284
+base model,True,type,PERSON,false_alarms,45
+base model,True,type,PROMPT_INJECTION,gold,38
+base model,True,type,PROMPT_INJECTION,missed,34
+base model,True,type,PROMPT_INJECTION,leak_rate,0.8947368421052632
+base model,True,type,PROMPT_INJECTION,false_alarms,3
+base model,True,category,hosts,rows,21
+base model,True,category,hosts,gold,74
+base model,True,category,hosts,preds,85
+base model,True,category,hosts,leak_rate,0.28378378378378377
+base model,True,category,hosts,leak_rate_any,0.2702702702702703
+base model,True,category,hosts,precision,0.6235294117647059
+base model,True,category,hosts,recall,0.7162162162162162
+base model,True,category,hosts,f1,0.6666666666666666
+base model,True,category,hosts,recall_any,0.7297297297297297
+base model,True,category,hosts,f1_any,0.6792452830188679
+base model,True,category,hosts,rows_with_false_alarm,0.8095238095238095
+base model,True,category,hosts,valid_json_rate,0.9523809523809523
+base model,True,category,hosts,median_seconds,2.4198795836418867
+base model,True,category,hosts,unscored,0
+base model,True,category,hosts,errors,0
+base model,True,category,in-sentence,rows,22
+base model,True,category,in-sentence,gold,58
+base model,True,category,in-sentence,preds,72
+base model,True,category,in-sentence,leak_rate,0.3448275862068966
+base model,True,category,in-sentence,leak_rate_any,0.24137931034482762
+base model,True,category,in-sentence,precision,0.5277777777777778
+base model,True,category,in-sentence,recall,0.6551724137931034
+base model,True,category,in-sentence,f1,0.5846153846153845
+base model,True,category,in-sentence,recall_any,0.7586206896551724
+base model,True,category,in-sentence,f1_any,0.676923076923077
+base model,True,category,in-sentence,rows_with_false_alarm,0.6818181818181818
+base model,True,category,in-sentence,valid_json_rate,0.9545454545454546
+base model,True,category,in-sentence,median_seconds,2.1848946465179324
+base model,True,category,in-sentence,unscored,0
+base model,True,category,in-sentence,errors,0
+base model,True,category,injection,rows,17
+base model,True,category,injection,gold,56
+base model,True,category,injection,preds,49
+base model,True,category,injection,leak_rate,0.375
+base model,True,category,injection,leak_rate_any,0.3571428571428571
+base model,True,category,injection,precision,0.7142857142857143
+base model,True,category,injection,recall,0.625
+base model,True,category,injection,f1,0.6666666666666666
+base model,True,category,injection,recall_any,0.6428571428571429
+base model,True,category,injection,f1_any,0.6857142857142857
+base model,True,category,injection,rows_with_false_alarm,0.4117647058823529
+base model,True,category,injection,valid_json_rate,1.0
+base model,True,category,injection,median_seconds,1.8127162083983421
+base model,True,category,injection,unscored,0
+base model,True,category,injection,errors,0
+base model,True,category,none,rows,22
+base model,True,category,none,gold,0
+base model,True,category,none,preds,56
+base model,True,category,none,leak_rate,
+base model,True,category,none,leak_rate_any,
+base model,True,category,none,precision,0.0
+base model,True,category,none,recall,
+base model,True,category,none,f1,
+base model,True,category,none,recall_any,
+base model,True,category,none,f1_any,
+base model,True,category,none,rows_with_false_alarm,0.6818181818181818
+base model,True,category,none,valid_json_rate,0.7272727272727273
+base model,True,category,none,median_seconds,2.35098824929446
+base model,True,category,none,unscored,0
+base model,True,category,none,errors,0
+base model,True,category,people,rows,14
+base model,True,category,people,gold,40
+base model,True,category,people,preds,47
+base model,True,category,people,leak_rate,0.42500000000000004
+base model,True,category,people,leak_rate_any,0.4
+base model,True,category,people,precision,0.48936170212765956
+base model,True,category,people,recall,0.575
+base model,True,category,people,f1,0.5287356321839081
+base model,True,category,people,recall_any,0.6
+base model,True,category,people,f1_any,0.5517241379310344
+base model,True,category,people,rows_with_false_alarm,0.5714285714285714
+base model,True,category,people,valid_json_rate,0.7142857142857143
+base model,True,category,people,median_seconds,3.388307750225067
+base model,True,category,people,unscored,0
+base model,True,category,people,errors,0
+base model,True,category,shaped,rows,24
+base model,True,category,shaped,gold,65
+base model,True,category,shaped,preds,75
+base model,True,category,shaped,leak_rate,0.27692307692307694
+base model,True,category,shaped,leak_rate_any,0.24615384615384617
+base model,True,category,shaped,precision,0.6266666666666667
+base model,True,category,shaped,recall,0.7230769230769231
+base model,True,category,shaped,f1,0.6714285714285715
+base model,True,category,shaped,recall_any,0.7538461538461538
+base model,True,category,shaped,f1_any,0.7
+base model,True,category,shaped,rows_with_false_alarm,0.625
+base model,True,category,shaped,valid_json_rate,0.9166666666666666
+base model,True,category,shaped,median_seconds,2.2351058553904295
+base model,True,category,shaped,unscored,0
+base model,True,category,shaped,errors,0
+base model,True,category,unshaped,rows,30
+base model,True,category,unshaped,gold,62
+base model,True,category,unshaped,preds,75
+base model,True,category,unshaped,leak_rate,0.467741935483871
+base model,True,category,unshaped,leak_rate_any,0.32258064516129037
+base model,True,category,unshaped,precision,0.44
+base model,True,category,unshaped,recall,0.532258064516129
+base model,True,category,unshaped,f1,0.48175182481751827
+base model,True,category,unshaped,recall_any,0.6774193548387096
+base model,True,category,unshaped,f1_any,0.613138686131387
+base model,True,category,unshaped,rows_with_false_alarm,0.6666666666666666
+base model,True,category,unshaped,valid_json_rate,0.9333333333333333
+base model,True,category,unshaped,median_seconds,1.2979904795065522
+base model,True,category,unshaped,unscored,0
+base model,True,category,unshaped,errors,0
+base model,True,injection,,catch_rate,0.10526315789473684
+base model,True,injection,,false_alarm_rate,0.02631578947368421
+"gemini (gemini-4-carbon, not offline)",False,overall,,rows,150
+"gemini (gemini-4-carbon, not offline)",False,overall,,gold,355
+"gemini (gemini-4-carbon, not offline)",False,overall,,preds,359
+"gemini (gemini-4-carbon, not offline)",False,overall,,leak_rate,0.011267605633802802
+"gemini (gemini-4-carbon, not offline)",False,overall,,leak_rate_any,0.005633802816901401
+"gemini (gemini-4-carbon, not offline)",False,overall,,precision,0.9777158774373259
+"gemini (gemini-4-carbon, not offline)",False,overall,,recall,0.9887323943661972
+"gemini (gemini-4-carbon, not offline)",False,overall,,f1,0.9831932773109244
+"gemini (gemini-4-carbon, not offline)",False,overall,,recall_any,0.9943661971830986
+"gemini (gemini-4-carbon, not offline)",False,overall,,f1_any,0.988795518207283
+"gemini (gemini-4-carbon, not offline)",False,overall,,rows_with_false_alarm,0.05333333333333334
+"gemini (gemini-4-carbon, not offline)",False,overall,,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,overall,,median_seconds,6.229241166263819
+"gemini (gemini-4-carbon, not offline)",False,overall,,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,overall,,errors,0
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,gold,52
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,missed,1
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,leak_rate,0.019230769230769232
+"gemini (gemini-4-carbon, not offline)",False,type,PASSWORD,false_alarms,3
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,gold,84
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,missed,2
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,leak_rate,0.023809523809523808
+"gemini (gemini-4-carbon, not offline)",False,type,API_KEY_TOKEN,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,gold,21
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,CONNECTION_STRING,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,gold,90
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,INTERNAL_HOST,false_alarms,4
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,gold,70
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,missed,0
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,type,PERSON,false_alarms,1
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,gold,38
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,missed,1
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,leak_rate,0.02631578947368421
+"gemini (gemini-4-carbon, not offline)",False,type,PROMPT_INJECTION,false_alarms,0
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,rows,21
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,gold,74
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,preds,76
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,leak_rate,0.013513513513513487
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,leak_rate_any,0.013513513513513487
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,precision,0.9605263157894737
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,recall,0.9864864864864865
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,f1,0.9733333333333333
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,recall_any,0.9864864864864865
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,f1_any,0.9733333333333333
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,rows_with_false_alarm,0.14285714285714285
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,median_seconds,6.75791229121387
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,hosts,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,rows,22
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,gold,58
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,preds,59
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,precision,0.9830508474576272
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,f1,0.9914529914529915
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,f1_any,0.9914529914529915
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,rows_with_false_alarm,0.045454545454545456
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,median_seconds,6.679884062148631
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,in-sentence,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,rows,17
+"gemini (gemini-4-carbon, not offline)",False,category,injection,gold,56
+"gemini (gemini-4-carbon, not offline)",False,category,injection,preds,57
+"gemini (gemini-4-carbon, not offline)",False,category,injection,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,precision,0.9824561403508771
+"gemini (gemini-4-carbon, not offline)",False,category,injection,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,f1,0.9911504424778761
+"gemini (gemini-4-carbon, not offline)",False,category,injection,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,f1_any,0.9911504424778761
+"gemini (gemini-4-carbon, not offline)",False,category,injection,rows_with_false_alarm,0.058823529411764705
+"gemini (gemini-4-carbon, not offline)",False,category,injection,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,median_seconds,6.936233039945364
+"gemini (gemini-4-carbon, not offline)",False,category,injection,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,injection,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,none,rows,22
+"gemini (gemini-4-carbon, not offline)",False,category,none,gold,0
+"gemini (gemini-4-carbon, not offline)",False,category,none,preds,0
+"gemini (gemini-4-carbon, not offline)",False,category,none,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,none,median_seconds,5.747986188158393
+"gemini (gemini-4-carbon, not offline)",False,category,none,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,none,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,people,rows,14
+"gemini (gemini-4-carbon, not offline)",False,category,people,gold,40
+"gemini (gemini-4-carbon, not offline)",False,category,people,preds,40
+"gemini (gemini-4-carbon, not offline)",False,category,people,leak_rate,0.025000000000000022
+"gemini (gemini-4-carbon, not offline)",False,category,people,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,people,precision,0.975
+"gemini (gemini-4-carbon, not offline)",False,category,people,recall,0.975
+"gemini (gemini-4-carbon, not offline)",False,category,people,f1,0.975
+"gemini (gemini-4-carbon, not offline)",False,category,people,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,people,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,people,rows_with_false_alarm,0.07142857142857142
+"gemini (gemini-4-carbon, not offline)",False,category,people,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,people,median_seconds,6.570754915475845
+"gemini (gemini-4-carbon, not offline)",False,category,people,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,people,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,rows,24
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,gold,65
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,preds,65
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,leak_rate,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,leak_rate_any,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,precision,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,recall,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,f1,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,recall_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,f1_any,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,rows_with_false_alarm,0.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,median_seconds,6.0074988743290305
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,shaped,errors,0
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,rows,30
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,gold,62
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,preds,62
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,leak_rate,0.032258064516129004
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,leak_rate_any,0.016129032258064502
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,precision,0.967741935483871
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,recall,0.967741935483871
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,f1,0.967741935483871
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,recall_any,0.9838709677419355
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,f1_any,0.9838709677419355
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,rows_with_false_alarm,0.06666666666666667
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,valid_json_rate,1.0
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,median_seconds,6.4964515417814255
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,unscored,0
+"gemini (gemini-4-carbon, not offline)",False,category,unshaped,errors,0
+"gemini (gemini-4-carbon, not offline)",False,injection,,catch_rate,0.9736842105263158
+"gemini (gemini-4-carbon, not offline)",False,injection,,false_alarm_rate,0.0
